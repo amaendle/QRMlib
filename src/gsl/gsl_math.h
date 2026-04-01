@@ -157,8 +157,8 @@ double gsl_min (double a, double b);
 /* add __attribute__((__gnu_inline__)) after "extern inline" to get old behaviour: */
 extern inline __attribute__((__gnu_inline__)) int GSL_MAX_INT (int a, int b);
 extern inline __attribute__((__gnu_inline__)) int GSL_MIN_INT (int a, int b);
-extern inline __attribute__((__gnu_inline__)) double GSL_MAX_DBL (double a, double b);
-extern inline __attribute__((__gnu_inline__)) double GSL_MIN_DBL (double a, double b);
+//extern inline __attribute__((__gnu_inline__)) double GSL_MAX_DBL (double a, double b);
+//extern inline __attribute__((__gnu_inline__)) double GSL_MIN_DBL (double a, double b);
 extern inline __attribute__((__gnu_inline__)) long double GSL_MAX_LDBL (long double a, long double b);
 extern inline __attribute__((__gnu_inline__)) long double GSL_MIN_LDBL (long double a, long double b);
 
@@ -174,17 +174,24 @@ GSL_MIN_INT (int a, int b)
   return GSL_MIN (a, b);
 }
 
-extern inline __attribute__((__gnu_inline__)) double
-GSL_MAX_DBL (double a, double b)
-{
-  return GSL_MAX (a, b);
-}
+//extern inline __attribute__((__gnu_inline__)) double
+//GSL_MAX_DBL (double a, double b)
+//{
+//  return GSL_MAX (a, b);
+//}
 
-extern inline __attribute__((__gnu_inline__)) double
-GSL_MIN_DBL (double a, double b)
-{
-  return GSL_MIN (a, b);
-}
+//extern inline __attribute__((__gnu_inline__)) double
+//GSL_MIN_DBL (double a, double b)
+//{
+//  return GSL_MIN (a, b);
+//}
+#ifndef GSL_MAX_DBL
+#define GSL_MAX_DBL(a,b) ((a) > (b) ? (a) : (b))
+#endif
+
+#ifndef GSL_MIN_DBL
+#define GSL_MIN_DBL(a,b) ((a) < (b) ? (a) : (b))
+#endif
 
 extern inline long __attribute__((__gnu_inline__)) double
 GSL_MAX_LDBL (long double a, long double b)

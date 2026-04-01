@@ -1,27 +1,27 @@
 # QRMlib: version 1.4.2
-# this file is a component of QRMlib 
+# this file is a component of QRMlib
 
-# Copyright (C) 2005-06 Alexander McNeil 
+# Copyright (C) 2005-06 Alexander McNeil
 # R-language additions Copyright (C) 2006-2007 Scott Ulman
 
-# This program is free software; you can redistribute it and/or 
-# modify it under the terms of the GNU General Public License 
-# as published by the Free Software Foundation; either version 2 
-# of the License, or (at your option) any later version. 
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License
+# as published by the Free Software Foundation; either version 2
+# of the License, or (at your option) any later version.
 
-# This program is distributed in the hope that it will be useful, 
-# but WITHOUT ANY WARRANTY; without even the implied warranty of 
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the 
-# GNU General Public License for more details. 
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
 
-# You should have received a copy of the GNU General Public License 
-# along with this program; if not, write to the Free Software 
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
 
 # Contact: Alexander J. McNeil:  A.J.McNeil@hw.ac.uk
 # R-language contact: Scott Ulman : scottulman@hotmail.com
-# Note in the R-translations that TRUE has been substituted throughout the 
-# code for T (and FALSE for F) when setting default parameter values as 
+# Note in the R-translations that TRUE has been substituted throughout the
+# code for T (and FALSE for F) when setting default parameter values as
 # specified in section 2.4 of an "Introduction to R" (R-intro.pdf).
 # Otherwise "R CMD check -QRMlib" returned the following type of error when
 # trying to run an example:
@@ -30,7 +30,7 @@
 #   Execution halted
 ############################################################
 #R-language already has a function in the stats library called
-# cov2cor() which performs this functionality.  Hence this function 
+# cov2cor() which performs this functionality.  Hence this function
 # is redundant in the R-language.
 CovToCor <- function(mat)
 {
@@ -71,7 +71,7 @@ Kendall <- function(data, noforce = TRUE)
   out <- matrix(1, nrow = d, ncol = d)
   for(i in (1:(d - 1))) {
     for(j in ((i + 1):d)) {
-      out[i, j] <- cor.test(data[, i], data[, j], method = 
+      out[i, j] <- cor.test(data[, i], data[, j], method =
                             "kendall")$estimate
       out[j, i] <- out[i, j]
     }
@@ -114,7 +114,7 @@ rmt <- function(n, df = 4, Sigma = equicorr(d, rho), mu = rep(0, d), d=2, rho=0.
   mu.matrix <- matrix(mu, nrow = n, ncol = d, byrow = TRUE)
   return(m1 * m2 + mu.matrix)
 }
-  
+
 ############################################################################################
 
 dmnorm <- function(x,mu,Sigma,logvalue=FALSE)
@@ -147,126 +147,206 @@ dmt <- function(x, nu, mu, Sigma, logvalue = FALSE)
 
 #############################################################
 
+# fit.norm <- function(data)
+# {
+#   #SU: 06/15/2006: the following works in R only if you have the fSeries package loaded.
+#   # It loads the RMetrics fCalendar timeSeries class.  Since the other fixes for timeSeries
+#   # assume we are using the RMetrics package, this is OK.
+#   if(class(data) == "timeSeries")
+#     data <- seriesData(data)
+#   if (is.matrix(data)==FALSE)
+#     data <- as.matrix(data)
+#   mu <- apply(data, 2., mean)
+#
+#   #SU 06/27/2006: The R-function var() does not have an unbiased=F alternative.
+#   #In S-Plus, unbiased=F implies the sum will be divided by N (the series length) rather than
+#   # by N-1 which is always used by R. The value will be biased and hence smaller.
+#   #Hence we need to multiply the R-var() by (N-1)/N to get the unbiased=F (biased)S-Plus-var()to match
+#   # McNeil's code.  Hence we comment out the following S-Plus code from McNeil.
+#   #Sigma <- var(data, unbiased = F)
+#   #and replace it with this code:
+#   N = length(data)
+#   if(N==1) stop ("only one observation in data sent to fit.norm")
+#   Sigma <- (N-1)*var(data)/N  # creates the 'biased' (smaller) version which is divided by N
+#
+#   d <- dim(data)[2]
+#   cor <- NA
+#   if(d > 1.) cor <- CovToCor(Sigma)
+#   maxloglik <- sum(dmnorm(data,mu,Sigma,logvalue=TRUE))
+#   out <- list(mu = mu, Sigma = Sigma, cor = cor, ll.max
+#               = maxloglik)
+#   out
+# }
 fit.norm <- function(data)
 {
-  #SU: 06/15/2006: the following works in R only if you have the fSeries package loaded.
-  # It loads the RMetrics fCalendar timeSeries class.  Since the other fixes for timeSeries
-  # assume we are using the RMetrics package, this is OK.
-  if(class(data) == "timeSeries")
-    data <- seriesData(data)
-  if (is.matrix(data)==FALSE)
+  if (inherits(data, "timeSeries"))
     data <- as.matrix(data)
-  mu <- apply(data, 2., mean)
 
-  #SU 06/27/2006: The R-function var() does not have an unbiased=F alternative. 
-  #In S-Plus, unbiased=F implies the sum will be divided by N (the series length) rather than 
-  # by N-1 which is always used by R. The value will be biased and hence smaller.
-  #Hence we need to multiply the R-var() by (N-1)/N to get the unbiased=F (biased)S-Plus-var()to match
-  # McNeil's code.  Hence we comment out the following S-Plus code from McNeil.
-  #Sigma <- var(data, unbiased = F)
-  #and replace it with this code:
-  N = length(data)
-  if(N==1) stop ("only one observation in data sent to fit.norm")
-  Sigma <- (N-1)*var(data)/N  # creates the 'biased' (smaller) version which is divided by N
-  
-  d <- dim(data)[2]
+  if (!is.matrix(data))
+    data <- as.matrix(data)
+
+  mu <- apply(data, 2, mean)
+
+  N <- nrow(data)
+  if (N <= 1) stop("only one observation in data sent to fit.norm")
+
+  Sigma <- (N - 1) * var(data) / N
+
+  d <- ncol(data)
   cor <- NA
-  if(d > 1.) cor <- CovToCor(Sigma)
-  maxloglik <- sum(dmnorm(data,mu,Sigma,logvalue=TRUE))
-  out <- list(mu = mu, Sigma = Sigma, cor = cor, ll.max
-              = maxloglik)
-  out
+  if (d > 1) cor <- CovToCor(Sigma)
+
+  maxloglik <- sum(dmnorm(data, mu, Sigma, logvalue = TRUE))
+  list(mu = mu, Sigma = Sigma, cor = cor, ll.max = maxloglik)
 }
+#There is also a bug fix hidden in here: the original uses N = length(data), which is wrong for a matrix because it counts all cells, not observations. For covariance scaling, this should be nrow(data). That is independent of fSeries, but worth fixing now.
 
 
 ##########################################
 
-jointnormalTest <- function(data,dist="chisquare")
+# jointnormalTest <- function(data,dist="chisquare")
+# {
+#   #SU: 06/15/2006: the following works in R only if you have the fSeries package loaded.
+#   # It loads the RMetrics fCalendar timeSeries class.  Since the other fixes for timeSeries
+#   # assume we are using the RMetrics package, this is OK.
+#   if(class(data) == "timeSeries")
+#     data <- seriesData(data)
+#   d <- dim(data)[2]
+#   n <- dim(data)[1]
+#   mu <- apply(data, 2, mean)
+#   Sigma <- var(data)
+#   if (dist=="chisquare"){
+#     D <- mahalanobis(data, mu, Sigma)
+#     plot(qchisq(ppoints(D), d), sort(D), xlab = paste("Chi-sq(", d, ") quantiles", sep = ""), ylab = paste("Ordered D data", sep = ""))
+#     #SU: 06/15/2006: this is a single-sample Kolmogorov-Smirnoff goodness-of-fit test.  The S-Plus
+#     #function ks.gof() must be replaced by the R-function ks.test() contained in the stats package which will
+#     #normally be loaded:
+#     # pval <- ks.gof(D, distribution = "chisquare", df = d)$p.value  #S-Plus version
+#     #Note that in stats, the distribution is 'pchisq' with a preceding p indicating the probability
+#     #distribution; you must use the preceding p. Also help("pchisq") shows the parameter name is df which you
+#     #must also set.
+#     #The '$p.value' will print only the p-value and ignore the other list elements which ks.test() returns
+#     pval <- ks.test(D, "pchisq", df = d)$p.value
+#   }
+#   else if (dist=="beta"){
+#     D <- mahalanobis(data, mu, Sigma)*n*(n-1)^(-2)
+#     plot(qbeta(ppoints(D), d/2,(n-d-1)/2), sort(D), xlab = paste("Beta(", d/2,",",(n-d-1)/2,") quantiles", sep = ""),
+#          ylab = paste("Ordered D^2 data (scaled)", sep =""))
+#     #SU: 06/15/2006: this is a single-sample Kolmogorov-Smirnoff goodness-of-fit test.  The S-Plus
+#     #function ks.gof() must be replaced by the R-function ks.test() contained in the stats package which will
+#     #normally be loaded:
+#     #pval <- ks.gof(D, distribution = "beta", shape1=d/2,shape2=(n-d-1)/2)$p.value
+#     #Note that in stats, the distribution is 'pbeta' with a preceding 'p' for probability or
+#     # distribution function; you must match the spelling including the preceding p. Also according to
+#     #help("pbeta"), the parameters are named shape1 and shape2.
+#     #The '$p.value' will print only the p-value and ignore the other list elements which ks.test() returns
+#     pval <- ks.test(D, "pbeta", shape1=d/2, shape2=(n-d-1)/2)$p.value
+#
+#   }
+#   else stop("Unknown reference distribution")
+#   abline(0, 1)
+#   return(paste("KS pvalue",round(pval,3)))
+# }
+jointnormalTest <- function(data, dist = "chisquare")
 {
-  #SU: 06/15/2006: the following works in R only if you have the fSeries package loaded.
-  # It loads the RMetrics fCalendar timeSeries class.  Since the other fixes for timeSeries
-  # assume we are using the RMetrics package, this is OK.
-  if(class(data) == "timeSeries")
-    data <- seriesData(data)
-  d <- dim(data)[2]
-  n <- dim(data)[1]
-  mu <- apply(data, 2, mean)
-  Sigma <- var(data)
-  if (dist=="chisquare"){
-    D <- mahalanobis(data, mu, Sigma)
-    plot(qchisq(ppoints(D), d), sort(D), xlab = paste("Chi-sq(", d, ") quantiles", sep = ""), ylab = paste("Ordered D data", sep = ""))
-    #SU: 06/15/2006: this is a single-sample Kolmogorov-Smirnoff goodness-of-fit test.  The S-Plus
-    #function ks.gof() must be replaced by the R-function ks.test() contained in the stats package which will
-    #normally be loaded:
-    # pval <- ks.gof(D, distribution = "chisquare", df = d)$p.value  #S-Plus version
-    #Note that in stats, the distribution is 'pchisq' with a preceding p indicating the probability 
-    #distribution; you must use the preceding p. Also help("pchisq") shows the parameter name is df which you
-    #must also set.
-    #The '$p.value' will print only the p-value and ignore the other list elements which ks.test() returns
-    pval <- ks.test(D, "pchisq", df = d)$p.value
-  } 
-  else if (dist=="beta"){
-    D <- mahalanobis(data, mu, Sigma)*n*(n-1)^(-2)
-    plot(qbeta(ppoints(D), d/2,(n-d-1)/2), sort(D), xlab = paste("Beta(", d/2,",",(n-d-1)/2,") quantiles", sep = ""),
-         ylab = paste("Ordered D^2 data (scaled)", sep =""))
-    #SU: 06/15/2006: this is a single-sample Kolmogorov-Smirnoff goodness-of-fit test.  The S-Plus
-    #function ks.gof() must be replaced by the R-function ks.test() contained in the stats package which will
-    #normally be loaded:
-    #pval <- ks.gof(D, distribution = "beta", shape1=d/2,shape2=(n-d-1)/2)$p.value
-    #Note that in stats, the distribution is 'pbeta' with a preceding 'p' for probability or 
-    # distribution function; you must match the spelling including the preceding p. Also according to
-    #help("pbeta"), the parameters are named shape1 and shape2.
-    #The '$p.value' will print only the p-value and ignore the other list elements which ks.test() returns
-    pval <- ks.test(D, "pbeta", shape1=d/2, shape2=(n-d-1)/2)$p.value
+  if (inherits(data, "timeSeries"))
+    data <- as.matrix(data)
 
+  d <- ncol(data)
+  n <- nrow(data)
+  mu <- colMeans(data)
+  Sigma <- var(data)
+
+  if (dist == "chisquare") {
+    D <- mahalanobis(data, mu, Sigma)
+    plot(qchisq(ppoints(D), d), sort(D),
+         xlab = paste("Chi-sq(", d, ") quantiles", sep = ""),
+         ylab = "Ordered D data")
+    pval <- ks.test(D, "pchisq", df = d)$p.value
+  } else if (dist == "beta") {
+    D <- mahalanobis(data, mu, Sigma) * n * (n - 1)^(-2)
+    plot(qbeta(ppoints(D), d/2, (n - d - 1)/2), sort(D),
+         xlab = paste("Beta(", d/2, ",", (n - d - 1)/2, ") quantiles", sep = ""),
+         ylab = "Ordered D^2 data (scaled)")
+    pval <- ks.test(D, "pbeta", shape1 = d/2, shape2 = (n - d - 1)/2)$p.value
+  } else {
+    stop("Unknown reference distribution")
   }
-  else stop("Unknown reference distribution")
+
   abline(0, 1)
-  return(paste("KS pvalue",round(pval,3)))
+  paste("KS pvalue", round(pval, 3))
 }
 
 ######################################################
 
+# MardiaTest <- function(data)
+#   {
+#     #SU: 06/15/2006: the following works in R only if you have the fSeries package loaded.
+#     # It loads the RMetrics fCalendar timeSeries class.  Since the other fixes for timeSeries
+#     # assume we are using the RMetrics package, this is OK.
+#     if(class(data) == "timeSeries")
+# 		data <- seriesData(data)
+#     d <- dim(data)[2]
+#     n <- dim(data)[1]
+#     Xbar <- apply(data,2,mean)
+#     Xbar.matrix <- matrix(Xbar,nrow=n,ncol=d,byrow=TRUE)
+#     standardised <- data -Xbar.matrix
+#     S <- var(data)
+#     A <- t(chol(S))
+#     Ainv <- solve(A)
+#     Zdata <- Ainv %*% t(standardised)
+#     Zdata <- t(Zdata)
+#     D2.check <- mahalanobis(data,Xbar,S)
+#     Dij <- Zdata %*% t(Zdata)
+#     D2 <- diag(Dij)
+#     K3 <- mean(as.vector(Dij)^3)
+#     K4 <- mean(D2^2)
+#     statK3 <- n*K3/6
+#     df <- d*(d+1)*(d+2)/6
+#     K3.pval <- 1-pchisq(statK3,df)
+#     mn <- d*(d+2)
+#     vr <- 8*d*(d+2)/n
+#     K4.stat <- (K4-mn)/sqrt(vr)
+#     K4.pval <- 1-pnorm(abs(K4.stat))
+#     c(K3,K3.pval,K4,K4.pval)
+# }
 MardiaTest <- function(data)
-  {
-    #SU: 06/15/2006: the following works in R only if you have the fSeries package loaded.
-    # It loads the RMetrics fCalendar timeSeries class.  Since the other fixes for timeSeries
-    # assume we are using the RMetrics package, this is OK.
-    if(class(data) == "timeSeries")
-		data <- seriesData(data)
-    d <- dim(data)[2]
-    n <- dim(data)[1]
-    Xbar <- apply(data,2,mean)
-    Xbar.matrix <- matrix(Xbar,nrow=n,ncol=d,byrow=TRUE)
-    standardised <- data -Xbar.matrix
-    S <- var(data)
-    A <- t(chol(S))
-    Ainv <- solve(A)
-    Zdata <- Ainv %*% t(standardised)
-    Zdata <- t(Zdata)
-    D2.check <- mahalanobis(data,Xbar,S)
-    Dij <- Zdata %*% t(Zdata)
-    D2 <- diag(Dij)
-    K3 <- mean(as.vector(Dij)^3)
-    K4 <- mean(D2^2)
-    statK3 <- n*K3/6
-    df <- d*(d+1)*(d+2)/6
-    K3.pval <- 1-pchisq(statK3,df)
-    mn <- d*(d+2)
-    vr <- 8*d*(d+2)/n
-    K4.stat <- (K4-mn)/sqrt(vr)
-    K4.pval <- 1-pnorm(abs(K4.stat))
-    c(K3,K3.pval,K4,K4.pval)
-  }
+{
+  if (inherits(data, "timeSeries"))
+    data <- as.matrix(data)
+
+  d <- ncol(data)
+  n <- nrow(data)
+  Xbar <- colMeans(data)
+  Xbar.matrix <- matrix(Xbar, nrow = n, ncol = d, byrow = TRUE)
+  standardised <- data - Xbar.matrix
+  S <- var(data)
+  A <- t(chol(S))
+  Ainv <- solve(A)
+  Zdata <- t(Ainv %*% t(standardised))
+  Dij <- Zdata %*% t(Zdata)
+  D2 <- diag(Dij)
+  K3 <- mean(as.vector(Dij)^3)
+  K4 <- mean(D2^2)
+  statK3 <- n * K3 / 6
+  df <- d * (d + 1) * (d + 2) / 6
+  K3.pval <- 1 - pchisq(statK3, df)
+  mn <- d * (d + 2)
+  vr <- 8 * d * (d + 2) / n
+  K4.stat <- (K4 - mn) / sqrt(vr)
+  K4.pval <- 1 - pnorm(abs(K4.stat))
+  c(K3, K3.pval, K4, K4.pval)
+}
 
 #########################################################
 
 #SU: 06/15/2006: R-language reports the following error from this S-Plus function:
-#Error in matrix(z, nrow = length(x), nrow = length(y), byrow = TRUE) : 
+#Error in matrix(z, nrow = length(x), nrow = length(y), byrow = TRUE) :
 #        formal argument "nrow" matched by multiple actual arguments
+#' @export
 BiDensPlot <- function(func,xpts =  c(-2, 2), ypts = c(-2, 2), npts=50, type="persp", ...)
 {
-  #SU: 06/15/2006: the function is seq(from, to, length.out= ) rather than 
+  #SU: 06/15/2006: the function is seq(from, to, length.out= ) rather than
   # the S-Plus version of seq(from, to , length =)
   # x <- seq(from = xpts[1], to = xpts[2], length = npts) #S-Plus version
   #y <- seq(from = ypts[1], to = ypts[2], length = npts)  #S-Plus version

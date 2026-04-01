@@ -157,7 +157,7 @@
 
 /* Define if you need to hide the static definitions of inline functions */
 //#undef HIDE_INLINE_STATIC
-#define HIDE_INLINE_STATIC
+//#define HIDE_INLINE_STATIC
 
 /* Defined if you have ansi EXIT_SUCCESS and EXIT_FAILURE in stdlib.h */
 #define HAVE_EXIT_SUCCESS_AND_FAILURE 1

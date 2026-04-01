@@ -164,7 +164,7 @@ __BEGIN_DECLS
 */
 /* add __attribute__((__gnu_inline__)) after "extern inline" to get old behaviour: */
 extern inline __attribute__((__gnu_inline__))
-int gsl_sf_exp_e(const double x, gsl_sf_result * result)
+int gsl_sf_exp_e_inline(const double x, gsl_sf_result * result)
 {
   if(x > GSL_LOG_DBL_MAX) {
     result->val = GSL_POSINF;

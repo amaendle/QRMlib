@@ -1,27 +1,27 @@
 # QRMlib: version 1.4.2
-# this file is a component of QRMlib 
+# this file is a component of QRMlib
 
-# Copyright (C) 2005-06 Alexander McNeil 
+# Copyright (C) 2005-06 Alexander McNeil
 # R-language additions Copyright (C) 2006-2007 Scott Ulman
 
-# This program is free software; you can redistribute it and/or 
-# modify it under the terms of the GNU General Public License 
-# as published by the Free Software Foundation; either version 2 
-# of the License, or (at your option) any later version. 
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License
+# as published by the Free Software Foundation; either version 2
+# of the License, or (at your option) any later version.
 
-# This program is distributed in the hope that it will be useful, 
-# but WITHOUT ANY WARRANTY; without even the implied warranty of 
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the 
-# GNU General Public License for more details. 
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
 
-# You should have received a copy of the GNU General Public License 
-# along with this program; if not, write to the Free Software 
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
 
 # Contact: Alexander J. McNeil:  a.j.mcneil@hw.ac.uk
-# R-language contact: Scott Ulman : scottulman@hotmail.com 
-# Note in the R-translations that TRUE has been substituted throughout the 
-# code for T (and FALSE for F) when setting default parameter values as 
+# R-language contact: Scott Ulman : scottulman@hotmail.com
+# Note in the R-translations that TRUE has been substituted throughout the
+# code for T (and FALSE for F) when setting default parameter values as
 # specified in section 2.4 of an "Introduction to R" (R-intro.pdf).
 # Otherwise "R CMD check -QRMlib" returned the following type of error when
 # trying to run an example:
@@ -32,7 +32,7 @@
 #SU.  11/7/2006. R-language modifications require substantial rewrite
 #R does not contain a "series" type data item.  Hence data parameter must represent
 #either vector, a single column from a matrix or data.frame, or a timeSeries with
-#a single data column. 
+#a single data column.
 #This method returns an MPP class which contains the following list:
 # list(times=times, marks=marks, starttime=starttime, endtime=endtime, threshold=threshold)
 extremalPP <- function(data,threshold=NA, nextremes=NA)
@@ -41,24 +41,24 @@ extremalPP <- function(data,threshold=NA, nextremes=NA)
     # or a vector of data; there is no "series" object.  If you pass in a matrix or data.frame
     # the program will select column 2 since column 1 is generally the DATE item.
     #object as in S-Plus
-    #if(is(data, "series")) 
-    if(is.timeSeries(data)) 
+    #if(is(data, "series"))
+    if(is.timeSeries(data))
     {
       isTS <- TRUE;
       pos <- seriesPositions(data);
-      #SU: In the S-Plus code, 'alltimes' represents the julian day count 
-      #between the date in the vector and the origin = '1/1/1960'.  R-language julian 
-      #day counts are relative to origin='1/1/1970'. Hence we must ADD 3653 days to the 
+      #SU: In the S-Plus code, 'alltimes' represents the julian day count
+      #between the date in the vector and the origin = '1/1/1960'.  R-language julian
+      #day counts are relative to origin='1/1/1970'. Hence we must ADD 3653 days to the
       #R-day count to replicate S-Plus results. Replace the following S-Plus line:
       #alltimes <- pos@.Data[[1]]
-      #by the next three lines to get an integer vector.  
+      #by the next three lines to get an integer vector.
       tD <- timeDate(data@positions)
       #Get the julian counters for the number of days since origin (S-Plus used by default)
       alltimes <- julian.timeDate(tD) + 3653 #this is a difftime object
       #convert to integer vector with cast. The integer cast is necessary to get rid of the
       # comment prepending the integer which says "the number of days in the timeDiff is".
       alltimes <- as.integer(alltimes);
-      #11/8/2007: we must convert "values" to a vector so replace the following line with 
+      #11/8/2007: we must convert "values" to a vector so replace the following line with
       #its successor:
       #values <- seriesData(data);
       values <- as.vector(data@Data[ ,1]); #using first data column if there is more than one
@@ -93,7 +93,7 @@ extremalPP <- function(data,threshold=NA, nextremes=NA)
     #times between 0 and 1 when the input data is merely a vector:
     times <- alltimes[values>threshold]
     #Note the 'marks' represent the value of the exceedance, i.e. the amount by which the
-    #value exceeds the threshold 
+    #value exceeds the threshold
     marks <- values[values>threshold]-threshold
     out <- list(times=times, marks=marks, starttime=starttime, endtime=endtime, threshold=threshold)
     #Indicate that this class will inherit from the MPP (marked-point-process) class
@@ -113,9 +113,10 @@ unmark <- function(PP){
 ############################################################
 #SU: Due to R warning about S3 generic method consistency, we rename initial parameter as x
 #consistent with the plot(x) routine. Also, we pass ... for additional arguments to generic plot().
-#According to R-help on plot, x may be the coordinates of points in the plot OR a single plotting 
+#According to R-help on plot, x may be the coordinates of points in the plot OR a single plotting
 #structure or function.  Note the value PP must be
 #a Marked Point Process
+#' @export
 plot.MPP <- function(x, ...){
   if (class(x) != "MPP") stop("Not a marked point process");
   starttime <- x$starttime;
@@ -133,7 +134,7 @@ plot.MPP <- function(x, ...){
 # Plot an UNMARKED POINT PROCESS
 #SU: Due to R warning about S3 generic method consistency, we rename initial parameter as x
 #consistent with the plot(x) routine. Also, we pass ... for additional arguments to generic plot().
-#According to R-help on plot, x may be the coordinates of points in the plot OR a single plotting 
+#According to R-help on plot, x may be the coordinates of points in the plot OR a single plotting
 #structure or function.
 plot.PP <- function(x,...)
 #plot.PP <- function(PP, ...)
@@ -142,13 +143,13 @@ plot.PP <- function(x,...)
   starttime <- x$starttime
   endtime <- x$endtime
   #times when exceedances occurred.  We have removed marks which gave size of exceedances.
-  times <- x$times  
-  #In S-Plus, stepfun() is stepfun(datax, datay, type="left"). The parameters 'datax' 
-  #and 'datay' may be of the same length and give the locations of the jumps. Values 
-  #of 'datax' MUST BE in INCREASING ORDER. They are here since datax=times will be the 
+  times <- x$times
+  #In S-Plus, stepfun() is stepfun(datax, datay, type="left"). The parameters 'datax'
+  #and 'datay' may be of the same length and give the locations of the jumps. Values
+  #of 'datax' MUST BE in INCREASING ORDER. They are here since datax=times will be the
   #Julian data counts on successive times exceedances occurred.
-  #However, in R, 'datay' must be a vector one longer than x (so there is a y[0]).  
-  #Then we want x[1] as the value between y[1]-y[0], x[2] as the value between y[2]-y[1], etc. 
+  #However, in R, 'datay' must be a vector one longer than x (so there is a y[0]).
+  #Then we want x[1] as the value between y[1]-y[0], x[2] as the value between y[2]-y[1], etc.
   #Hence we build a vector of values increasing by 1 like a count:1,2,3...
   augLength <- length(times)+1;
   count <- 1:augLength;
@@ -158,7 +159,7 @@ plot.PP <- function(x,...)
   #'count' should be a numeric vector one longer than x, giving the heights of the function values between the x values
   #which effectively means the number of exceedances at that time since the count increases by 1 each time an exceedance
   #occurs
-  stepfunc <- stepfun(times,count, f = 0); 
+  stepfunc <- stepfun(times,count, f = 0);
   plot.stepfun(stepfunc,xlim=range(starttime,endtime),ylim=range(0,augLength),
       #use pch='' to indicate we want NO character for drawing the individual points; otherwise we  get little circles.
       xlab="Time",ylab="N events", pch='', main="Time Pattern of Exceedances",...);
@@ -187,13 +188,13 @@ fit.POT <- function(PP,markdens="GPD"){
     par.ses <- c(par.ses,mark.model$par.ses)
     names(par.ses) <- names(par.ests)
     ll.max <- ll.max+mark.model$ll.max
-  }  
-  list(par.ests=par.ests,par.ses=par.ses,ll.max=ll.max)    
+  }
+  list(par.ests=par.ests,par.ses=par.ses,ll.max=ll.max)
 }
 
 ###############################################################################
 
-sePP.negloglik <- function(theta, PP, case) 
+sePP.negloglik <- function(theta, PP, case)
  {
    theta <- abs(theta)
    times <- PP$times
@@ -217,12 +218,12 @@ sePP.negloglik <- function(theta, PP, case)
    terminsum <- (1+delta*marks)*terminsum
    term2 <- mu*(endtime-starttime)+phi*sum(terminsum)
    out <- term2-term1
-   out 
+   out
  }
 
 #####################################################################################
 
-seMPP.negloglik <- function(theta, PP, case, markdens) 
+seMPP.negloglik <- function(theta, PP, case, markdens)
  {
    theta <- abs(theta)
    times <- PP$times
@@ -252,17 +253,17 @@ seMPP.negloglik <- function(theta, PP, case, markdens)
    terminsum <- (1+delta*marks)*terminsum
    term2 <- mu*(endtime-starttime)+phi*sum(terminsum)
    out <- term2-term1-term3
-   out 
+   out
  }
 
 ####################################################################
 
-volfunction <- function(anytimes,times,marks,theta,model){  
-#Changes by Scott Ulman on 06/02/2006 to convert to R rather than S-Plus. 
+volfunction <- function(anytimes,times,marks,theta,model){
+#Changes by Scott Ulman on 06/02/2006 to convert to R rather than S-Plus.
 #Function called via .C() in QRMsep.c is
-# void SEprocExciteFunc(long*n, double *times, long *nmarks, double *marktimes, 
-# double *marks, double *beta, long *model, double *result)  
-   # Get length of anytimes variable 
+# void SEprocExciteFunc(long*n, double *times, long *nmarks, double *marktimes,
+# double *marks, double *beta, long *model, double *result)
+   # Get length of anytimes variable
    nVecLength = length(anytimes)
    #Get length of times variable
    nevents = length(times)
@@ -301,6 +302,7 @@ volfunction <- function(anytimes,times,marks,theta,model){
 #out <- list(PP=PP,par.ests=par.ests,par.ses=par.ses,tstat=tstat,model=model,mark.model=FALSE,
 #mark.influence=mark.influence,case=case,converged=fit$message,ll.max=ll.max)
 #plot.sePP <- function(fit, ...)
+#' @export
 plot.sePP <- function(x, ...)
 {
   #PP <- fit$PP
@@ -337,7 +339,7 @@ fit.sePP <- function(PP,model="Hawkes",mark.influence=TRUE,std.errs=FALSE)
   }
   else
     case <- switch(model,Hawkes=2,ETAS=4)
-  
+
   #This is the first parameter to pass to nlminb(). Depending on 'case', it has 3-5 parameters:
   theta <- switch(case,c(rate,0,0.1), c(rate,0,0.1,0), c(rate,0,0.1,0.1),c(rate,0,0.1,0.1,0))
 
@@ -345,9 +347,9 @@ fit.sePP <- function(PP,model="Hawkes",mark.influence=TRUE,std.errs=FALSE)
   #The R defaults for eval.max and iter.max are precisely those given in the following call, so we can omit
   #sending the control list. PP is an optional parameter which can be set to MPP or PP. 'case' tells whether
   #to pass 'Hawkes' or 'ETAS' for solution. Comment out S-Plus version and substitute R-language version of call:
-  #fit <- nlminb(theta.start, sePP.negloglik, control=nlminb.control(eval.max=200,iter.max=150), PP=PP,case=case) 
+  #fit <- nlminb(theta.start, sePP.negloglik, control=nlminb.control(eval.max=200,iter.max=150), PP=PP,case=case)
   #Notice the first parameter passed to nlminb() must be the first parameter of the objective function; the other
-  #parameters of the objective function are passed as PP and case:  
+  #parameters of the objective function are passed as PP and case:
   fit <- nlminb(start=theta, objective=sePP.negloglik, PP=PP,case=case);
 
   #The return values for R are called fit$par so replace the following line with an R-version:
@@ -407,7 +409,7 @@ fit.seMPP <- function(PP,markdens="GPD",model="Hawkes",mark.influence=TRUE,predi
     #to pass 'Hawkes' or 'ETAS' for solution. Comment out S-Plus version and substitute R-language version of call:
     #theta.start <- c(par.ests,0)
     #fit <- nlminb(theta.start, seMPP.negloglik, control=nlminb.control(eval.max=200,iter.max=150), PP=PP,case=case,markdens=markdens)
-    theta <- c(par.ests,0); 
+    theta <- c(par.ests,0);
     fit <- nlminb(start=theta, objective=seMPP.negloglik, PP=PP,case=case, markdens=markdens);
     #The return values for R are called fit$par so replace the following line with an R-version:
     #par.ests <- fit$parameters

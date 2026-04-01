@@ -1,28 +1,28 @@
 # QRMlib: version 1.4.3
-# modifies QRMlib 1.4.2 to correct parameter order in fit.GEV 
-# this file is a component of QRMlib 
+# modifies QRMlib 1.4.2 to correct parameter order in fit.GEV
+# this file is a component of QRMlib
 
-# Copyright (C) 2005-08 Alexander McNeil 
+# Copyright (C) 2005-08 Alexander McNeil
 # R-language additions Copyright (C) 2006-2008 Scott Ulman
 
-# This program is free software; you can redistribute it and/or 
-# modify it under the terms of the GNU General Public License 
-# as published by the Free Software Foundation; either version 2 
-# of the License, or (at your option) any later version. 
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License
+# as published by the Free Software Foundation; either version 2
+# of the License, or (at your option) any later version.
 
-# This program is distributed in the hope that it will be useful, 
-# but WITHOUT ANY WARRANTY; without even the implied warranty of 
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the 
-# GNU General Public License for more details. 
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
 
-# You should have received a copy of the GNU General Public License 
-# along with this program; if not, write to the Free Software 
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
 
 # Contact: Alexander J. McNeil:  a.j.mcneil@hw.ac.uk */
 # R-language contact: Scott Ulman : scottulman@hotmail.com
-# Note in the R-translations that TRUE has been substituted throughout the 
-# code for T (and FALSE for F) when setting default parameter values as 
+# Note in the R-translations that TRUE has been substituted throughout the
+# code for T (and FALSE for F) when setting default parameter values as
 # specified in section 2.4 of an "Introduction to R" (R-intro.pdf).
 # Otherwise "R CMD check -QRMlib" returns the following type of error when
 # trying to run an example:
@@ -30,7 +30,7 @@
 #   Error in func(data, ...) : F used instead of FALSE
 #   Execution halted
 ###################################################
-#11/7/2007: changed first parameter name from x to q so help file will know q 
+#11/7/2007: changed first parameter name from x to q so help file will know q
 #is a quantile.  Hence changed transform to q = (q-mu)/sigma
 pGumbel <- function(q, mu = 0, sigma = 1)
 {
@@ -42,7 +42,7 @@ pGumbel <- function(q, mu = 0, sigma = 1)
 
 ###################################################
 #To use Gumbel rather than standard Gumbel we must pass scale and location parameters
-#as arguments; 
+#as arguments;
 qGumbel <- function(p, mu = 0, sigma = 1)
 {
     if(sigma <= 0) stop("Scale parameter sigma must be strictly positive!");
@@ -55,7 +55,7 @@ qGumbel <- function(p, mu = 0, sigma = 1)
 dGumbel <- function(x, mu = 0, sigma = 1, logvalue=FALSE)
   {
     if(sigma <= 0) stop("Scale parameter sigma must be strictly positive!");
-    q <- (x - mu)/sigma; 
+    q <- (x - mu)/sigma;
     out <- -q-exp(-q)-log(sigma);
     if(!(logvalue)) out <- exp(out);
     out;
@@ -75,7 +75,7 @@ pGEV <- function(q, xi, mu = 0, sigma = 1)
 {
   x <- (q-mu)/sigma
   #use the new pGumbel which passes mu and sigma and pass q rather than x:
-  if (xi==0) 
+  if (xi==0)
   {
         return(out <- pGumbel(q, mu, sigma));
   }
@@ -91,7 +91,7 @@ pGEV <- function(q, xi, mu = 0, sigma = 1)
 qGEV <- function(p, xi, mu = 0, sigma = 1)
 {
   #use the new qGumbel which passes mu and sigma and return result immediately:
-  if (xi==0) 
+  if (xi==0)
   {
        return(out <- qGumbel(p, mu, sigma))
   }
@@ -140,18 +140,18 @@ fit.GEV <- function(maxima)
     mu0 <- mean(maxima) - 0.57722 * sigma0
     xi0 <- 0.1
     theta <- c(xi0, mu0, sigma0)
-    
+
     #10/5/2007: removed assign() for maxima.nl
     #10/5/2007: passed additional parameter to avoid using assign()
     negloglik <- function(theta, maxvalue)
     {
-      -sum(dGEV(maxvalue,theta[1],theta[2],abs(theta[3]),logvalue=TRUE));        
+      -sum(dGEV(maxvalue,theta[1],theta[2],abs(theta[3]),logvalue=TRUE));
     }
 
     #10/5/2007: passed additional 4th parameter which will be passed to negloglik
     optimfit <- optim(theta, fn=negloglik, gr=NULL, maxvalue=maxima, method="BFGS");
     par.ests <- optimfit$par;
-    if(optimfit$convergence == 0) #if code is 0 we are OK; 
+    if(optimfit$convergence == 0) #if code is 0 we are OK;
       converged <- TRUE
     else
       converged <- FALSE;
@@ -162,11 +162,11 @@ fit.GEV <- function(maxima)
     varcov <- solve(fisher);
 
     par.ses <- sqrt(diag(varcov));
-    out <- list(par.ests = par.ests, par.ses = par.ses, varcov = varcov, converged = 
+    out <- list(par.ests = par.ests, par.ses = par.ses, varcov = varcov, converged =
     #10/5/2007: passed additional 2nd parameter to -negloglik()
     converged, llmax = -negloglik(par.ests,maxima));
-    #06/30/2008: the order of the names is incorrect; note that the parameter vector theta 
-    #(passed to the optimization function) has the order c(xi0, mu0, sigma0); the order of 
+    #06/30/2008: the order of the names is incorrect; note that the parameter vector theta
+    #(passed to the optimization function) has the order c(xi0, mu0, sigma0); the order of
     #the return parameters should be identical;
     #hence we need to make the following correction to maintain the same order
     #names(out$par.ests) <- c("xi", "sigma", "mu");
@@ -187,7 +187,7 @@ pGPD <- function(q, xi, beta=1){
   out[x<0] <- 0
   if(xi<0)
     out[x > -1/xi] <- 1
-  out 
+  out
 }
 
 ###############################################################################
@@ -239,26 +239,28 @@ dGPD <- function(x, xi, beta=1, logvalue=FALSE)
 findthreshold <- function(data, ne)
 {
 #Parameters Required:
-#   data - a data set (vector or numeric) whose threshold is to be determined.  
+#   data - a data set (vector or numeric) whose threshold is to be determined.
 #          Should be a vector, not a matrix, dataframe, or multiple timeSeries
 #          If using a matrix, pass matname[,n] to pass nth column
-#          If using a df, pass dfname[["colname"]] or dfname[[n]] or dfname$colname or 
+#          If using a df, pass dfname[["colname"]] or dfname[[n]] or dfname$colname or
 #          dfname[ , "colname"] or dfname[ ,n] where n is col number
-#          If using a timeSeries, pass "as.vector(tS@Data[,n]" to pass nth column of 
+#          If using a timeSeries, pass "as.vector(tS@Data[,n]" to pass nth column of
 #          timeSeries data
-#   ne   - scalar or vector number of exceesses to use.  
+#   ne   - scalar or vector number of exceesses to use.
 #  Return value: If passing a scalar ne, return will be the lowest data value from the vector
 #  such that ne values in the vector exceed it.  If passing a vector as ne, the return value
 #  will be a vector containing the threshold value corresponding to each number of exceedances
 #  in the ne vector.
-  #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.  
+  #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.
   #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
-  if (exists("is.R") && is.function(is.R) && is.R()) 
+  if (exists("is.R") && is.function(is.R) && is.R())
   {
-     if(is.timeSeries(data)) data <- as.vector(data@Data); 
+     #if(is.timeSeries(data)) data <- as.vector(data@Data);
+     #if (inherits(data, "timeSeries"))
+       data <- as.matrix(data)
      if(!is.vector(data)) stop("data input to findthreshold() must be a vector or timeSeries with only one data column");
      if(length(data) < ne) stop("data length less than ne (number of exceedances");
-  } 
+  }
   data <- rev(sort(as.numeric(data)));
   thresholds <- unique(data);
   indices <- match(data[ne], thresholds);
@@ -273,20 +275,22 @@ fit.GPD <- function(data, threshold = NA, nextremes = NA, method = "ml", informa
 {
     if(is.na(nextremes) & is.na(threshold))
       stop("Enter either a threshold or the number of upper extremes");
-	
+
     if(!is.na(nextremes) & !is.na(threshold))
       stop("Enter EITHER a threshold or the number of upper extremes");
 
-    #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.  
+    #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.
     #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
-    if (exists("is.R") && is.function(is.R) && is.R()) 
+    if (exists("is.R") && is.function(is.R) && is.R())
     {
-       if(is.timeSeries(data)) data <- data@Data; 
-    } 
+       #if(is.timeSeries(data)) data <- data@Data;
+       #if (inherits(data, "timeSeries"))
+         data <- as.matrix(data)
+    }
 
     data <- as.numeric(data);
     n <- length(data);
-	
+
     if(!is.na(nextremes))
     {
       #10/4/2007: Substitute QRM findthreshold() for S-Plus findthresh()
@@ -299,7 +303,7 @@ fit.GPD <- function(data, threshold = NA, nextremes = NA, method = "ml", informa
     exceedances <- data[data > threshold];
     excess <- exceedances - threshold;
     Nu <- length(excess);
-    if(method == "ml") 
+    if(method == "ml")
     {
        xbar <- mean(excess);
        a0 <- xbar;
@@ -317,37 +321,37 @@ fit.GPD <- function(data, threshold = NA, nextremes = NA, method = "ml", informa
          -sum(dGPD(excesses,theta[1],abs(theta[2]),logvalue=TRUE))
        }
 
-       #added parameters to pass to negloglik in 3rd position to remove assign(): the is 
-       #the new 
+       #added parameters to pass to negloglik in 3rd position to remove assign(): the is
+       #the new
        optimfit <- optim(par.ests, fn=negloglik, gr=NULL, excesses=excess, method="BFGS");
        par.ests <- optimfit$par;
        #replace the 2nd parameter with its absolute value:
        par.ests[2] <- abs(par.ests[2]);
-       if(optimfit$convergence == 0) #if code is 0 we are OK; 
+       if(optimfit$convergence == 0) #if code is 0 we are OK;
          converged <- TRUE
        else
          converged <- FALSE;
 
-       #10/5/2007: added 2nd parameter to negloglik to remove assign(): 
-       ll.max <- -negloglik(optimfit$par, excesses=excess); 
-  
-       if(information == "observed") 
+       #10/5/2007: added 2nd parameter to negloglik to remove assign():
+       ll.max <- -negloglik(optimfit$par, excesses=excess);
+
+       if(information == "observed")
        {
          #10/5/2007: passed 3rd parameter to hessb(); it is the excesses parameter to negloglik()
          fisher <- hessb(negloglik, optimfit$par, excesses = excess);
          varcov <- solve(fisher);
        }
-       if(information == "expected") 
+       if(information == "expected")
        {
          one <- (1. + par.ests[1.])^2./Nu;
          two <- (2. * (1. + par.ests[1.]) * par.ests[2.]^2.)/Nu;
          cov <-  - ((1. + par.ests[1.]) * par.ests[2.])/Nu;
          varcov <- matrix(c(one, cov, cov, two), 2.);
        }
-       
+
     }
 
-    if(method == "pwm") 
+    if(method == "pwm")
     {
       xbar <- mean(excess);
       a0 <- xbar;
@@ -359,7 +363,7 @@ fit.GPD <- function(data, threshold = NA, nextremes = NA, method = "ml", informa
       beta <- (2. * a0 * a1)/(a0 - 2. * a1);
       par.ests <- c(xi, beta);
       denom <- Nu * (1. - 2. * xi) * (3. - 2. * xi);
-      if(xi > 0.5) 
+      if(xi > 0.5)
       {
         denom <- NA;
         warning("Asymptotic standard errors not available for PWM Method when xi > 0.5");
@@ -374,53 +378,55 @@ fit.GPD <- function(data, threshold = NA, nextremes = NA, method = "ml", informa
     }
     par.ses <- sqrt(diag(varcov));
     p.less.thresh <- 1. - Nu/n;
-	
+
     out <- list(n = length(data), data = exceedances, threshold = threshold,
 		p.less.thresh = p.less.thresh, n.exceed = Nu, method = method,
-		par.ests = par.ests, par.ses = par.ses, varcov = varcov, 
-		information = information, converged = converged, ll.max = 
+		par.ests = par.ests, par.ses = par.ses, varcov = varcov,
+		information = information, converged = converged, ll.max =
 		ll.max);
     names(out$par.ests) <- c("xi", "beta");
     names(out$par.ses) <- c("xi", "beta");
-    
+
     out;
 }
 ######################################################################################
-#This function parallels fit.GPD() except it uses nlminb() for the optimization and utilizes 
+#This function parallels fit.GPD() except it uses nlminb() for the optimization and utilizes
 #the actual derivative function rather than calculating numerical first derivatives.
 #Pass the data slot of a time series (tS@Data) in lieu of timeSeries.
 fit.GPDb <- function(data, threshold = NA, nextremes = NA, method = "ml", information = "observed")
 {
    if(is.na(nextremes) & is.na(threshold))
      stop("Enter either a threshold or the number of upper extremes");
-		
+
    if(!is.na(nextremes) & !is.na(threshold))
      stop("Enter EITHER a threshold or the number of upper extremes");
 
-    #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.  
+    #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.
     #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
-    if (exists("is.R") && is.function(is.R) && is.R()) 
+    if (exists("is.R") && is.function(is.R) && is.R())
     {
-       if(is.timeSeries(data)) data <- data@Data; 
-    } 
+       #if(is.timeSeries(data)) data <- data@Data;
+      #if (inherits(data, "timeSeries"))
+        data <- as.matrix(data)
+    }
 
     data <- as.numeric(data);
     n <- length(data);
 
     if(!is.na(nextremes))
     {
-      #10/4/2007: Substitute QRM findthreshold() for S-Plus findthresh().  
+      #10/4/2007: Substitute QRM findthreshold() for S-Plus findthresh().
       # R complains: no visible global function for 'findthresh' despite fact that R will ALWAYS EXECUTE if statement
       #and S-plus will execute the else statement
       #if (exists("is.R") && is.function(is.R) && is.R()){threshold <- findthreshold(data, nextremes);}  #R-language
       #else {threshold <- findthresh(data, nextremes);} #Splus
       threshold <- findthreshold(data, nextremes);
     }
-		
+
     exceedances <- data[data > threshold];
     excess <- exceedances - threshold;
     Nu <- length(excess);
-    if(method == "ml") 
+    if(method == "ml")
     {
        xbar <- mean(excess);
        a0 <- xbar;
@@ -431,18 +437,18 @@ fit.GPDb <- function(data, threshold = NA, nextremes = NA, method = "ml", inform
        xi <- 2. - a0/(a0 - 2. * a1);
        beta <- (2. * a0 * a1)/(a0 - 2. * a1);
        par.ests <- c(xi,beta);
-          
+
        #SU: COMMENT: this (negloglik()) function is called from nlminb()(a nonlinear minimization
-       # subject to Box constraints).  It appears the R-function for nlminb() is very similar to 
-       #the S-Plus function.  The Ydata parameter to nlminb() is an argument passed both to the 
+       # subject to Box constraints).  It appears the R-function for nlminb() is very similar to
+       #the S-Plus function.  The Ydata parameter to nlminb() is an argument passed both to the
        #objective (negloglik()) function (the 2nd parameter passed to nlminb() and the derivative
-       #function.  
+       #function.
        negloglik <- function(theta,Ydata)
        {
           -sum(dGPD(Ydata,theta[1],abs(theta[2]),logvalue=TRUE))
        }
        #Similarly, this deriv() function is called  from nlminb()in lieu of calculating numerical
-       #derivatives  The Ydata parameter is also an input to nlminb() which calls this function. 
+       #derivatives  The Ydata parameter is also an input to nlminb() which calls this function.
        deriv <- function(theta,Ydata)
        {
           xi <- theta[1];
@@ -460,24 +466,24 @@ fit.GPDb <- function(data, threshold = NA, nextremes = NA, method = "ml", inform
        fit <- nlminb(start=par.ests, objective=negloglik,gradient=deriv, Ydata=excess);
        #In R, the fit parameters returned by list from nlminb() are called $par
        #par.ests <- fit$parameters
-       #Reset par.ests to the fitted values:          
+       #Reset par.ests to the fitted values:
        par.ests <- fit$par
        #The 'beta' parameter must be greater than 0 so convert via absolute value
        par.ests[2] <- abs(par.ests[2])
        #R has an output parameter named 'convergence' which is 0 if convergence occurs
        #converged <- fit$message
-       if(fit$convergence == 0) #if code is 0 we are OK 
+       if(fit$convergence == 0) #if code is 0 we are OK
           converged <- TRUE
         else
            converged <- FALSE;
 
        ll.max <- -fit$objective;
-       if(information == "observed") 
+       if(information == "observed")
        {
           fisher <- hessb(negloglik, par.ests, ep=0.0001, Ydata=excess);
           varcov <- solve(fisher);
        }
-       if(information == "expected") 
+       if(information == "expected")
        {
           one <- (1. + par.ests[1.])^2./Nu;
           two <- (2. * (1. + par.ests[1.]) * par.ests[2.]^2.)/Nu;
@@ -485,7 +491,7 @@ fit.GPDb <- function(data, threshold = NA, nextremes = NA, method = "ml", inform
           varcov <- matrix(c(one, cov, cov, two), 2.);
        }
     }
-    if(method == "pwm") 
+    if(method == "pwm")
     {
 	xbar <- mean(excess);
        a0 <- xbar;
@@ -497,7 +503,7 @@ fit.GPDb <- function(data, threshold = NA, nextremes = NA, method = "ml", inform
        beta <- (2. * a0 * a1)/(a0 - 2. * a1);
        par.ests <- c(xi, beta);
        denom <- Nu * (1. - 2. * xi) * (3. - 2. * xi);
-       if(xi > 0.5) 
+       if(xi > 0.5)
        {
            denom <- NA;
            warning("Asymptotic standard errors not available for PWM Method when xi > 0.5");
@@ -514,8 +520,8 @@ fit.GPDb <- function(data, threshold = NA, nextremes = NA, method = "ml", inform
     p.less.thresh <- 1. - Nu/n;
     out <- list(n = length(data), data = exceedances, threshold = threshold,
 		p.less.thresh = p.less.thresh, n.exceed = Nu, method = method,
-		par.ests = par.ests, par.ses = par.ses, varcov = varcov, 
-		information = information, converged = converged, ll.max = 
+		par.ests = par.ests, par.ses = par.ses, varcov = varcov,
+		information = information, converged = converged, ll.max =
 		ll.max);
     names(out$par.ests) <- c("xi", "beta");
     names(out$par.ses) <- c("xi", "beta");
@@ -531,8 +537,8 @@ plotTail <- function(object, extend=2,fineness=1000,...)
 #   object - the return value from a call to fit.GPD which is a list like this:
 #            list(n = length(data), data = exceedances, threshold = threshold,
 #		p.less.thresh = p.less.thresh, n.exceed = Nu, method = method,
-#		par.ests = par.ests, par.ses = par.ses, varcov = varcov, 
-#		information = information, converged = converged, ll.max = 
+#		par.ests = par.ests, par.ses = par.ses, varcov = varcov,
+#		information = information, converged = converged, ll.max =
 #		ll.max)
 
    data <- as.numeric(object$data);
@@ -543,11 +549,11 @@ plotTail <- function(object, extend=2,fineness=1000,...)
    ypoints <- ppoints(sort(data));
    xmax <- max(xpoints)*extend;
    prob <- object$p.less.thresh;
-   ypoints <- (1- prob) * (1 - ypoints);       
+   ypoints <- (1- prob) * (1 - ypoints);
    x <- threshold+qGPD((0:(fineness-1))/fineness, xi, beta);
    x <- pmin(x,xmax);
    y <- pGPD(x-threshold, xi,beta);
-   y <- (1- prob) * (1 - y);        
+   y <- (1- prob) * (1 - y);
    plot(xpoints, ypoints, xlim=range(threshold,xmax), ylim = range(ypoints, y), xlab = "x (on log scale)", ylab = "1-F(x) (on log scale)", log="xy",...)
         lines(x,y);
    NULL;
@@ -559,17 +565,17 @@ plotTail <- function(object, extend=2,fineness=1000,...)
 #   object - the return value from a call to fit.GPD which is a list like this:
 #            list(n = length(data), data = exceedances, threshold = threshold,
 #		p.less.thresh = p.less.thresh, n.exceed = Nu, method = method,
-#		par.ests = par.ests, par.ses = par.ses, varcov = varcov, 
-#		information = information, converged = converged, ll.max = 
+#		par.ests = par.ests, par.ses = par.ses, varcov = varcov,
+#		information = information, converged = converged, ll.max =
 #		ll.max)
 #   alpha - the probability level (a high value like .99)
 # Parameters - Optional
 #   RM - the risk measure, either VaR or ES
-#   extend - how far to extend picture; x-axis extends to this value times the largest observation 
-#   ci.p - confidence level for confidence interval 
-#   like.num - number of evaluations of profile likelihood 
+#   extend - how far to extend picture; x-axis extends to this value times the largest observation
+#   ci.p - confidence level for confidence interval
+#   like.num - number of evaluations of profile likelihood
 showRM <- function(object, alpha, RM="VaR", extend=2, ci.p = 0.95, like.num = 50.)
-{	
+{
       threshold <- object$threshold;
       par.ests <- object$par.ests;
       xihat <- par.ests[names(par.ests) == "xi"];
@@ -593,11 +599,11 @@ showRM <- function(object, alpha, RM="VaR", extend=2, ci.p = 0.95, like.num = 50
            beta <- xi*(xpiIn-uIn)/(aIn^(-xi)-1);
          if (RMIn=="ES")
            beta <- ((1 - xi) * (xpiIn - uIn))/(((aIn^( - xi) - 1)/xi) +1);
-         #Must arbitrarily set 'out' to 1.0e17 (a large value) rather than NA.  
+         #Must arbitrarily set 'out' to 1.0e17 (a large value) rather than NA.
          #Otherwise we get the error message "Error in optim(xihat,...)Initial value in 'vmmin'
          # is not finite." Hence replace NA with 1.0e17. We cannot use Inf which gives same error.
-         #Furthermore, if beta == 0, the dGPD() will overflow to NaN in 'else' clause and the same 
-         #optim() error with infinite 'vmmin' will occur.  Hence change the original 'if(beta<0)' 
+         #Furthermore, if beta == 0, the dGPD() will overflow to NaN in 'else' clause and the same
+         #optim() error with infinite 'vmmin' will occur.  Hence change the original 'if(beta<0)'
          #to 'if(beta <= 0)' and out to 1.0e17 from NA.
          if (beta <= 0) out <- 1.0e17 #NA
          else
@@ -609,14 +615,14 @@ showRM <- function(object, alpha, RM="VaR", extend=2, ci.p = 0.95, like.num = 50
        start <- switch(RM,VaR=threshold,ES=quant);
        xp <- exp(seq(from = log(start), to = log(xmax), length = like.num));
 
-       for(i in 1.:length(xp)) 
+       for(i in 1.:length(xp))
        {
          #10/5/2007: added parameteres to optim which must be passed to parloglik in positions 3-7
          # These parameters eliminate the need for any assign() statements.
-          optimfit2 <- optim(xihat, parloglik, excessesIn=(object$data - threshold), xpiIn=xp[i], 
+          optimfit2 <- optim(xihat, parloglik, excessesIn=(object$data - threshold), xpiIn=xp[i],
                        aIn=a, uIn=threshold, RMIn=RM, method="BFGS");
-          #build a matrix by adding the parameter rows from each iteration of -parloglik(): 
-          parmax <- rbind(parmax, -parloglik(optimfit2$par, excessesIn=(object$data - threshold), 
+          #build a matrix by adding the parameter rows from each iteration of -parloglik():
+          parmax <- rbind(parmax, -parloglik(optimfit2$par, excessesIn=(object$data - threshold),
                        xpiIn=xp[i], aIn=a, uIn=threshold, RMIn=RM));
         }
         #set 'overallmax' to the max from the call to fit.GPD:
@@ -626,15 +632,15 @@ showRM <- function(object, alpha, RM="VaR", extend=2, ci.p = 0.95, like.num = 50
         #Get reduced size vectors by copying only those elements which satisfy 'parmax > crit'
         #into a vector of the same name; hence xp[] and parmax[] will have fewer than 50 elements:
         xp <- xp[cond];
-        parmax <- parmax[cond];  
-        #The following 'par()' cmd says the "next high-level plot() command should NOT  
-        #clean the frame before drawing as if it were on a new device" according to HELP  
+        parmax <- parmax[cond];
+        #The following 'par()' cmd says the "next high-level plot() command should NOT
+        #clean the frame before drawing as if it were on a new device" according to HELP
         par(new = TRUE);
         plot(xp, parmax, type = "n", xlab = "", ylab = "", axes = FALSE,
 			ylim = range(overallmax, crit), xlim=range(threshold,xmax), log = "x");
         #Add an axis to the current plot:
         #10/5/2007: Fixed for R-2.6.0. R uses "tick=" as parameter rather than "ticks=". Added if/else.
-        if (exists("is.R") && is.function(is.R) && is.R()) 
+        if (exists("is.R") && is.function(is.R) && is.R())
           {axis(4., at = overallmax - qchisq(c(0.95, 0.99), 1.)/2., labels=c("95", "99"), tick = TRUE)}
         else {axis(4., at = overallmax - qchisq(c(0.95, 0.99), 1.)/2., labels=c("95", "99"), ticks = TRUE)};
         aalpha <- qchisq(ci.p, 1.);
@@ -655,29 +661,31 @@ showRM <- function(object, alpha, RM="VaR", extend=2, ci.p = 0.95, like.num = 50
 ################################################################################
 MEplot <- function(data, omit = 3., labels = TRUE, ...)
 {
-  #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.  
+  #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.
   #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
-  if(is.timeSeries(data)) data <- data@Data;   
+  #if(is.timeSeries(data)) data <- data@Data;
+  #if (inherits(data, "timeSeries"))
+    data <- as.matrix(data)
   data <- as.numeric(data);
   n <- length(data);
   #The rank() function "averages ties", so if ranks 4 and 5 have equal values, then they are both listed
-  #as 4.5, a decimal.  Hence rank() returns non-integer values. Function myrank() does the same thing as rank except 
+  #as 4.5, a decimal.  Hence rank() returns non-integer values. Function myrank() does the same thing as rank except
   #it returns INTEGER VALUES for ranks.  TIES are all given the HIGHEST integer value. Hence if ranked index values
   #3,4 are tied, EACH receives a 4 so there are is 3 index listed nor are there any decimal values.
   myrank <- function(x, na.last = TRUE)
   {
      #sort.list() will give the index values for the list sorted from smaller to bigger.
-     #Applying sort.list() to sort.list() will rearrange to give the index in the 1st sort.list  
+     #Applying sort.list() to sort.list() will rearrange to give the index in the 1st sort.list
      #Example.  Suppose 1st sort list returns
      # [1] 13  9 25  1 30 14  3 29  4 20 18 27  2  8 16 26 10 12 21 19  5 23 11  7  6
      #[26] 15 24 28 22 17  so the lowest index is in position 4.  Then sort.list(sort.list())
-     #will show 4 as its first value since the 4th value in 1st sort list is 1 (the lowest value in the original list.   
+     #will show 4 as its first value since the 4th value in 1st sort list is 1 (the lowest value in the original list.
      ranks <- sort.list(sort.list(x, na.last = na.last));
      #If the USER OVERRIDES the na.last=TRUE PARAMETER, THIS TEST IS NEEDED; OTHERWISE NO.
      if(is.na(na.last))
-        #Is there an R-function named is.orderable()? No.  In SPlus, is.orderable() returns !is.na(x) 
+        #Is there an R-function named is.orderable()? No.  In SPlus, is.orderable() returns !is.na(x)
         x <- x[!is.na(x)];  #SPlus uses x <- x[is.orderable(x)]
-     for(i in unique(x[duplicated(x)])) 
+     for(i in unique(x[duplicated(x)]))
      {
        which <- x == i & !is.na(x);
        ranks[which] <- max(ranks[which]);
@@ -699,13 +707,13 @@ MEplot <- function(data, omit = 3., labels = TRUE, ...)
 }
 
 ##############################################################
-#calculates risk measures like VaR and expected shortfall based on a 
+#calculates risk measures like VaR and expected shortfall based on a
 #generalized Pareto model fitted to losses over a high threshold
-#Output - matrix with quantile and shortfall estimates for each probability level 
-#Parameters: 
+#Output - matrix with quantile and shortfall estimates for each probability level
+#Parameters:
 #    out - Results of a GPD fit to excesses over high thresholds, i.e the list return from
 #          gpd.fit()
-#    p - vector of probability measures for risk levels (e.g. c(.99,.995)  
+#    p - vector of probability measures for risk levels (e.g. c(.99,.995)
 # Return Value - matrix with quantile and shortfall estimates for each probability level in p
 RiskMeasures <- function(out, p)
 {
@@ -732,21 +740,23 @@ RiskMeasures <- function(out, p)
 }
 
 ###################################################
-#create a plot showing how the estimate of GPD shape varies with threshold or number of extremes. 
-xiplot <- function(data, models = 30., start = 15., end = 500., reverse = TRUE, ci = 
+#create a plot showing how the estimate of GPD shape varies with threshold or number of extremes.
+xiplot <- function(data, models = 30., start = 15., end = 500., reverse = TRUE, ci =
 	0.95, auto.scale = TRUE, labels = TRUE, table = FALSE, ...)
 {
-       #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.  
+       #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.
        #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
-       if (exists("is.R") && is.function(is.R) && is.R()) 
+       if (exists("is.R") && is.function(is.R) && is.R())
        {
-         if(is.timeSeries(data)) data <- data@Data; 
-       } 
+         #if(is.timeSeries(data)) data <- data@Data;
+         #if (inherits(data, "timeSeries"))
+           data <- as.matrix(data)
+       }
 	data <- as.numeric(data);
 	qq <- 0.;
 	if(ci)
 		qq <- qnorm(1. - (1. - ci)/2.);
-	x <- trunc(seq(from = min(end, length(data)), to = start, length = 
+	x <- trunc(seq(from = min(end, length(data)), to = start, length =
 		models));
 	gpd.dummy <- function(nex, data)
 	{
@@ -773,7 +783,7 @@ xiplot <- function(data, models = 30., start = 15., end = 500., reverse = TRUE, 
 			axes = FALSE, ...)
 	else plot(index, y, type = "l", xlab = "", ylab = "", axes = FALSE, ...);
        #10/4/2007: Fixed for R-2.6.0. R uses "tick=" as parameter rather than "ticks=". Added if/else.
-       if (exists("is.R") && is.function(is.R) && is.R()) 
+       if (exists("is.R") && is.function(is.R) && is.R())
        {
 	  axis(1., at = index, labels = paste(x), tick = FALSE);
 	  axis(2.);
@@ -806,32 +816,34 @@ xiplot <- function(data, models = 30., start = 15., end = 500., reverse = TRUE, 
 #This code originally appeared in EVIS library for S-Plus by Alexander McNeil,
 #the main author of the S-Plus code for QRMlib. (It did not exist in QRMlib.)
 #It was ported to evir library in R by Alexander Stephenson.  It was added here
-#by Scott Ulman only to make it easier for QRMlib users who now won't have to 
+#by Scott Ulman only to make it easier for QRMlib users who now won't have to
 #attach library(evir) to build the Hill plot.
-hillPlot <- function (data, option = c("alpha", "xi", "quantile"), start = 15, 
-    end = NA, reverse = FALSE, p = NA, ci = 0.95, auto.scale = TRUE, 
-    labels = TRUE, ...) 
+hillPlot <- function (data, option = c("alpha", "xi", "quantile"), start = 15,
+    end = NA, reverse = FALSE, p = NA, ci = 0.95, auto.scale = TRUE,
+    labels = TRUE, ...)
 {
-    #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.  
+    #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.
     #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
-    if (exists("is.R") && is.function(is.R) && is.R()) 
+    if (exists("is.R") && is.function(is.R) && is.R())
     {
-      if(is.timeSeries(data)) data <- data@Data; 
-    } 
+      #if(is.timeSeries(data)) data <- data@Data;
+      #if (inherits(data, "timeSeries"))
+        data <- as.matrix(data)
+    }
 
     data <- as.numeric(data);
     ordered <- rev(sort(data));
     ordered <- ordered[ordered > 0];
     n <- length(ordered);
     option <- match.arg(option);
-    if ((option == "quantile") && (is.na(p))) 
+    if ((option == "quantile") && (is.na(p)))
         stop("Input a value for the probability p");
-    if ((option == "quantile") && (p < 1 - start/n)) 
+    if ((option == "quantile") && (p < 1 - start/n))
     {
         cat("Graph may look strange !! \n\n");
-        cat(paste("Suggestion 1: Increase `p' above", format(signif(1 - 
+        cat(paste("Suggestion 1: Increase `p' above", format(signif(1 -
             start/n, 5)), "\n"));
-        cat(paste("Suggestion 2: Increase `start' above ", ceiling(length(data) * 
+        cat(paste("Suggestion 2: Increase `start' above ", ceiling(length(data) *
             (1 - p)), "\n"));
     }
     k <- 1:n;
@@ -839,16 +851,16 @@ hillPlot <- function (data, option = c("alpha", "xi", "quantile"), start = 15,
     avesumlog <- cumsum(loggs)/(1:n);
     xihat <- c(NA, (avesumlog - loggs)[2:n]);
     alphahat <- 1/xihat;
-    y <- switch(option, alpha = alphahat, xi = xihat, quantile = ordered * 
+    y <- switch(option, alpha = alphahat, xi = xihat, quantile = ordered *
         ((n * (1 - p))/k)^(-1/alphahat));
     ses <- y/sqrt(k);
-    if (is.na(end)) 
+    if (is.na(end))
         end <- n;
     x <- trunc(seq(from = min(end, length(data)), to = start));
     y <- y[x];
     ylabel <- option;
     yrange <- range(y);
-    if (ci && (option != "quantile")) 
+    if (ci && (option != "quantile"))
     {
         qq <- qnorm(1 - (1 - ci)/2);
         u <- y + ses[x] * qq;
@@ -856,15 +868,15 @@ hillPlot <- function (data, option = c("alpha", "xi", "quantile"), start = 15,
         ylabel <- paste(ylabel, " (CI, p =", ci, ")", sep = "");
         yrange <- range(u, l);
     }
-    if (option == "quantile") 
+    if (option == "quantile")
         ylabel <- paste("Quantile, p =", p);
     index <- x;
-    if (reverse) 
+    if (reverse)
         index <- -x;
-    if (auto.scale) 
-        plot(index, y, ylim = yrange, type = "l", xlab = "", 
+    if (auto.scale)
+        plot(index, y, ylim = yrange, type = "l", xlab = "",
             ylab = "", axes = FALSE, ...)
-    else plot(index, y, type = "l", xlab = "", ylab = "", axes = FALSE, 
+    else plot(index, y, type = "l", xlab = "", ylab = "", axes = FALSE,
         ...);
     axis(1, at = index, lab = paste(x), tick = FALSE);
     axis(2);
@@ -875,8 +887,8 @@ hillPlot <- function (data, option = c("alpha", "xi", "quantile"), start = 15,
     #else {threshold <- findthresh(data, x);} #Splus
     threshold <- findthreshold(data, x);
 
- 
-    axis(3, at = index, lab = paste(format(signif(threshold, 
+
+    axis(3, at = index, lab = paste(format(signif(threshold,
         3))), tick = FALSE);
     box();
     if (ci && (option != "quantile")) {
@@ -898,15 +910,17 @@ plotFittedGPDvsEmpiricalExcesses <- function(data, threshold=NA, nextremes=NA)
 {
   if(is.na(nextremes) & is.na(threshold))
      stop("Enter either a threshold or the number of upper extremes");
-  #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.  
+  #10/4/2007: Fixed for R-2.6.0. In R-2.5.0 and prior, as.numeric() could process timeSeries objects directly.
   #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
-  if (exists("is.R") && is.function(is.R) && is.R()) 
+  if (exists("is.R") && is.function(is.R) && is.R())
   {
-    if(is.timeSeries(data)) data <- data@Data; 
-  } 
+    #if(is.timeSeries(data)) data <- data@Data;
+    #if (inherits(data, "timeSeries"))
+      data <- as.matrix(data)
+  }
 
   mod <- fit.GPD(data, threshold, nextremes);
-  
+
   #We need threshold for plot if we don't have it:
   if(!is.na(nextremes))
     #10/4/2007 Substitute QRM findthreshold() for S-Plus findthresh()
@@ -922,14 +936,16 @@ plotFittedGPDvsEmpiricalExcesses <- function(data, threshold=NA, nextremes=NA)
   pECDF <- edf(mod$data);
 
   #Get the max data loss:
-  if(is.timeSeries(data)) 
-    maxVal <- max(data@Data)
-  else  
-    maxVal <- max(data);
+  #if(is.timeSeries(data))
+  #  maxVal <- max(data@Data)
+  #if (inherits(data, "timeSeries"))
+    maxVal <- max(as.matrix(data))
+  #else
+  #  maxVal <- max(data);
 
   #Get the quantile vectors for the excesses over the threshold from the GPD fit:
   quantVector <- seq(threshold, maxVal, 0.25);
-  pG <- pGPD(quantVector-threshold, mod$par.ests["xi"],mod$par.ests["beta"]); 
+  pG <- pGPD(quantVector-threshold, mod$par.ests["xi"],mod$par.ests["beta"]);
   #Plot the two graphs:
   split.screen(c(1,1));
   plot(quantVector,pG, type="l", log="x", xlab="x (log scale)", ylab="Fu(x-u)");

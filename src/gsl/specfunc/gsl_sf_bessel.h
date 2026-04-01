@@ -31,6 +31,7 @@
 */
 #include "../gsl_mode.h"
 #include "../gsl_precision.h"
+#include "../gsl_math.h"
 #include "gsl_sf_result.h"
 
 
