@@ -2,7 +2,7 @@
 \alias{unmark}
 \title{Unmark Point Process}
 \description{
-  strips marks from a marked point process   
+  strips marks from a marked point process
 }
 \usage{
 unmark(PP)
@@ -22,15 +22,19 @@ unmark(PP)
    \code{\link{fit.sePP}},
    \code{\link{fit.seMPP}},
    \code{\link{extremalPP}}
-} 
+}
 \examples{
 data(sp500);
-sp500.nreturns <- -mk.returns(sp500); 
-window <- (seriesPositions(sp500.nreturns) > 
-        timeDate("12/31/1995",format = "\%m/\%d/\%Y")); 
-sp500.nreturns <- sp500.nreturns[window]; 
-tmp <- extremalPP(sp500.nreturns,ne=100); 
-tmp2 <- unmark(tmp); 
+sp500 <- timeSeries::as.timeSeries(
+        zoo::as.zoo(sp500, order.by = attr(sp500, "positions"))) # because data are currently ts and not timeSeries
+sp500.nreturns <- -mk.returns(sp500);
+window <- (timeSeries::getTime(sp500.nreturns) >
+        timeDate::timeDate("12/31/1995",format = "\%m/\%d/\%Y"));
+#window <- (seriesPositions(sp500.nreturns) >
+#        timeDate("12/31/1995",format = "\%m/\%d/\%Y"));
+sp500.nreturns <- sp500.nreturns[window];
+tmp <- extremalPP(sp500.nreturns,ne=100);
+tmp2 <- unmark(tmp);
 }
 \keyword{methods}
 

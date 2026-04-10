@@ -35,7 +35,7 @@ first returned value is default probability estimate; second value is estimate o
 \examples{
 #MODEL RISK See especially Section 8.4.6 on p. 364 of QRM book
 data(spdata.raw);
-attach(spdata.raw);
+attach(as.data.frame(spdata.raw));
 #momest() is an internal function in functionsCredit.R to 
 #calculate moment estimators for default probabilities. The first 
 #parameter input is a vector containing the number of defaults in 

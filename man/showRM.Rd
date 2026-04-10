@@ -1,42 +1,42 @@
 \name{showRM}
 \alias{showRM}
 \title{
-  Show Risk Measure Estimates on Tailplot 
+  Show Risk Measure Estimates on Tailplot
 }
 \description{
-shows estimates of risk measures (like VaR and ES) on a tailplot 
+shows estimates of risk measures (like VaR and ES) on a tailplot
 }
 \usage{
 showRM(object, alpha, RM="VaR", extend=2, ci.p=0.95, like.num=50.)
 }
 \arguments{
 \item{object}{
-results of fit.GPD 
+results of fit.GPD
 }
 \item{alpha}{
-probability level 
+probability level
 }
 \item{RM}{
-risk measure, VaR or ES 
+risk measure, VaR or ES
 }
 \item{extend}{
-how far to extend picture; x-axis extends to this value times the largest observation 
+how far to extend picture; x-axis extends to this value times the largest observation
 }
 \item{ci.p}{
-confidence level for confidence interval 
+confidence level for confidence interval
 }
 \item{like.num}{
-number of evaluations of profile likelihood 
+number of evaluations of profile likelihood
 }
 }
 \value{
-point estimate and confidence interval for risk measure 
+point estimate and confidence interval for risk measure
 }
 \section{Side Effects}{
-plotTail is called 
+plotTail is called
 }
 \details{
-see pages 282-284 in QRM 
+see pages 282-284 in QRM
 }
 \seealso{
    \code{\link{plotTail}},
@@ -46,8 +46,10 @@ see pages 282-284 in QRM
 \examples{
 \dontrun{
 data(danish);
+danish <- as.timeSeries(
+        zoo::as.zoo(danish, order.by = attr(danish, "positions")))
 #Fit the GPD using MLE a
-mod <- fit.GPD(danish,threshold=10); 
+mod <- fit.GPD(danish,threshold=10);
 showRM(mod,0.99,RM="VaR");
 showRM(mod,0.99,RM="ES");
 showRM(mod,0.995,RM="VaR");

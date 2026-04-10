@@ -44,7 +44,7 @@ see pages 353-354 in QRM
 \examples{
 #MODEL RISK See especially Section 8.4.6 on p. 364 of QRM book
 data(spdata.raw);
-attach(spdata.raw);
+attach(as.data.frame(spdata.raw));
 pi.B <- momest(Bdefaults, Bobligors)[1];#one obligor defaulting pi = .04896
 #second value returned is probability of joint default probability for two firms.
 pi2.B <- momest(Bdefaults, Bobligors)[2]; #two obligors defaulting jointly pi2 = .0031265

@@ -1,29 +1,29 @@
 \name{fit.Archcopula2d}
 \alias{fit.Archcopula2d}
 \title{
-  Fit 2D Archimedean Copula 
+  Fit 2D Archimedean Copula
 }
 \description{
 Fits two-dimensional Archimedean copula by maximum likelihood.
-This function has been deprecated.  Use fit.AC() instead. 
+This function has been deprecated.  Use fit.AC() instead.
 }
 \usage{
 fit.Archcopula2d(Udata, name)
 }
 \arguments{
 \item{Udata}{
-Matrix of copula data with two columns taking values in unit interval (hence Udata). 
+Matrix of copula data with two columns taking values in unit interval (hence Udata).
 }
 \item{name}{
-name of Archimedean copula: "clayton", "gumbel" 
+name of Archimedean copula: "clayton", "gumbel"
 }
 }
 \value{
-list containing parameter estimate, standard error, value of log-likelihood 
-at maximum and convergence flag 
+list containing parameter estimate, standard error, value of log-likelihood
+at maximum and convergence flag
 }
 \details{
-see pages 234-236 of QRM 
+see pages 234-236 of QRM
 }
 \seealso{
    \code{\link{fit.gausscopula}},
@@ -32,22 +32,31 @@ see pages 234-236 of QRM
 \examples{
 data(ftse100);
 data(smi);
+ftse100 <- timeSeries::as.timeSeries(
+        zoo::as.zoo(ftse100, order.by = attr(ftse100, "positions")))
+smi <- timeSeries::as.timeSeries(
+        zoo::as.zoo(smi, order.by = attr(smi, "positions")))
+
 TS1 <- window(ftse100, "1990-11-09", "2004-03-25");
-TS1Augment <- alignDailySeries(TS1, method="before");
-TS2Augment <- alignDailySeries(smi, method="before");
+TS1Augment <- timeSeries::alignDailySeries(TS1, method="before");
+TS2Augment <- timeSeries::alignDailySeries(smi, method="before");
+  TS1Augment@units <- "ftse100"
+  TS2Augment@units <- "smi"
+  colnames(TS1Augment@.Data) <- "ftse100"
+  colnames(TS2Augment@.Data) <- "smi"
 INDEXES.RAW <- merge(TS1Augment,TS2Augment);
 #Cleanup:
 rm(TS1, TS1Augment, TS2Augment);
 INDEXES <- mk.returns(INDEXES.RAW);
 PARTIALINDEXES <- window(INDEXES, "1994-01-01", "2003-12-31");
-#Now create a data matrix from the just-created timeSeries 
-data <- seriesData(PARTIALINDEXES);
+#Now create a data matrix from the just-created timeSeries
+data <- timeSeries::series(PARTIALINDEXES); #seriesData(PARTIALINDEXES);
 #Keep only the data items which are non-zero for both smi and ftse100
 data <- data[data[,1]!=0 & data[,2] !=0,];
-# Construct pseudo copula data. The 2nd parameter is MARGIN=2 
+# Construct pseudo copula data. The 2nd parameter is MARGIN=2
 #when applying to columns and 1 applied to rows. Hence this says to
 #apply the 'edf()' empirical distribtion function() to the columns
-#of the data. 
+#of the data.
 Udata <- apply(data,2,edf,adjust=TRUE);
 #Fit 2-dimensional Archimedian copula: choices are gumbel or clayton
 #using pseudo data generated via edf() from observed data:

@@ -2,7 +2,7 @@
 \alias{plot.MPP}
 \title{ Plot Marked Point Process}
 \description{
-  creates a picture of a marked point process  
+  creates a picture of a marked point process
 }
 
 \usage{
@@ -18,18 +18,24 @@ about the plot function for further information)
 
 \details{
   Creates an appropriate plot on graphical device. The input variable PP will be
-internally separated into x and y values to pass to plot()  
+internally separated into x and y values to pass to plot()
 }
 \seealso{
    \code{\link{extremalPP}}
 }
 \examples{
 data(sp500);
+sp500 <- timeSeries::as.timeSeries(
+        zoo::as.zoo(sp500, order.by = attr(sp500, "positions")))
 sp500.nreturns <- -mk.returns(sp500);
-window <- (seriesPositions(sp500.nreturns) > 
-      timeDate("1995-12-31",format = "\%Y-\%m-\%d")) &
-        (seriesPositions(sp500.nreturns) < 
-            timeDate("2004-01-01",format = "\%Y-\%m-\%d"));
+window <- (timeSeries::time(sp500.nreturns) >
+      timeDate::timeDate("1995-12-31",format = "\%Y-\%m-\%d")) &
+        (timeSeries::time(sp500.nreturns) <
+            timeDate::timeDate("2004-01-01",format = "\%Y-\%m-\%d"));
+#window <- (seriesPositions(sp500.nreturns) >
+#      timeDate("1995-12-31",format = "\%Y-\%m-\%d")) &
+#        (seriesPositions(sp500.nreturns) <
+#            timeDate("2004-01-01",format = "\%Y-\%m-\%d"));
 sp500.nreturns <- sp500.nreturns[window];
 tmp <- extremalPP(sp500.nreturns,ne=100);
 plot.MPP(tmp);

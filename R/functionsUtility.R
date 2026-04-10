@@ -80,8 +80,12 @@
 # }
 mk.returns <- function(tsdata, type = "log")
 {
-  if (!timeSeries::is.timeSeries(tsdata)) {
-    stop("1st parameter must be a 'timeSeries' object")
+  # if (!timeSeries::is.timeSeries(tsdata)) {
+  #   tsdata <- timeSeries::as.timeSeries(tsdata)
+  # }
+
+  if (!is.ts(tsdata) && !(timeSeries::is.timeSeries(tsdata))) {
+    stop("1st parameter must be a 'ts' or 'timeSeries' object")
   }
 
   method <- switch(
@@ -91,7 +95,13 @@ mk.returns <- function(tsdata, type = "log")
     stop("type parameter must be either 'log' or 'relative'")
   )
 
-  timeSeries::returns(tsdata, method = method)
+  if (timeSeries::is.timeSeries(tsdata)) {
+    return(timeSeries::returns(tsdata, method = method))
+  } else {
+    foo <- timeSeries::returns(tsdata, method = method)
+    attributes(foo) <- attributes(tsdata)
+    foo
+  }
 }
 #################################################################
 
@@ -238,7 +248,7 @@ plotMultiTS <- function(tS, colvec = 1:ncol(tS), type = "l",
 {
    if (!is.timeSeries(tS))
      stop("First argument of plotMultTS() must be a timeSeries object");
-   xdates = tS@positions;
+   xdates = timeSeries::getTime(tS) #tS@positions attr(tS, "positions"); #tS@positions;
    n = dim(tS)[1];  #number of rows of 'timeSeries' object
    m = dim(tS)[2];  #number of columns of 'timeSeries' object
 
@@ -254,7 +264,7 @@ plotMultiTS <- function(tS, colvec = 1:ncol(tS), type = "l",
      #Set the smallest and largest values across all columns selected in 'ylim'
      for (i in 1:length(colvec))
      {
-        ylimtest <- range(tS@Data[,colvec[i]],na.rm = TRUE);
+        ylimtest <- range(tS@.Data[,colvec[i]],na.rm = TRUE);
         if (i == 1){ ylim <- ylimtest}
         else
         {
@@ -287,8 +297,8 @@ plotMultiTS <- function(tS, colvec = 1:ncol(tS), type = "l",
        i <- colvec[k];
        #Do linear interpolation in case there are NA entries. If there are no NA. this will
        #create a vector of length two greater than the original vector
-       vpoints = c(1, which(!is.na(tS[, i]@Data)), n);
-       xxx = tS[, i]@Data;
+       vpoints = c(1, which(!is.na(tS[, i]@.Data)), n);
+       xxx = tS[, i]@.Data;
        for (j in 1:ncol(xxx)) #loop through rows j in column i
        {
            if (!firstp)
@@ -324,6 +334,31 @@ plotMultiTS <- function(tS, colvec = 1:ncol(tS), type = "l",
 #          units.position="character"));
 #If you haven't, this function will do the task for you.
 
+#' Class "signalSeries"
+#'
+#' An S4 class representing ...
+#'
+#' @slot ...
+#' @name signalSeries-class
+#' @rdname signalSeries-class
+#' @exportClass signalSeries
+setClass("signalSeries", slots = c(...))
+setClass(
+  "signalSeries",
+  slots = c(
+    data = "ANY",
+    positions = "numeric",
+    start.position = "numeric",
+    end.position = "numeric",
+    future.positions = "numeric",
+    units = "character",
+    title = "character",
+    documentation = "character",
+    attributes = "ANY",
+    units.position = "character"
+  )
+)
+
 signalSeries <- function(data, positions., units, units.position, from = 1, by = 1)
 {
    #PARAMETERS:
@@ -355,14 +390,14 @@ signalSeries <- function(data, positions., units, units.position, from = 1, by =
       #SU. Since R does not have a 'signalSeries' class, we must insure one has been created in the
       #environment before calling new("signalSeries"). If only a virtual function exists in response
       #to the following getClass() call, we must immediately call setClass():
-      CRET <- getClass("signalSeries",.Force=TRUE);
-      if(CRET@virtual)
-          setClass("signalSeries",
-            representation(data="ANY", positions="numeric", start.position="numeric",
-            end.position="numeric", future.positions="numeric",units="character",
-            title="character", documentation="character", attributes="ANY",
-             units.position="character"));
-      rm(CRET);
+      # CRET <- getClass("signalSeries",.Force=TRUE);
+      # if(CRET@virtual)
+      #     setClass("signalSeries",
+      #       representation(data="ANY", positions="numeric", start.position="numeric",
+      #       end.position="numeric", future.positions="numeric",units="character",
+      #       title="character", documentation="character", attributes="ANY",
+      #        units.position="character"));
+      # rm(CRET);
 
 	# function to create an empty signalSeries object from 'signalSeries' class
        #if all parameters are missing.  It returns immediately.
@@ -422,7 +457,11 @@ signalSeries <- function(data, positions., units, units.position, from = 1, by =
 aggregateQuarterlySeries <- function(timeseries,FUNC=colSums)
 {
   if(!is.timeSeries(timeseries))
-       stop("timeseries must be of the timeSeries class from fCalendar package");
+    if (is.ts(timeseries))
+      timeseries <- as.timeSeries(
+        zoo::as.zoo(timeseries, order.by = attr(timeseries, "positions")))
+    else
+      stop("timeseries must be of the classts or timeSeries");#stop("timeseries must be of the timeSeries class from fCalendar package");
 
   qtrCloseDays <-c(31,30,30,31);  #last days of March, June, Sept, December
   qtrCloseMonths <- c(2,5,8,11); #$mon goes from 0 to 11 so we must use one less than the quarter-ending months as we know them
@@ -443,9 +482,9 @@ aggregateQuarterlySeries <- function(timeseries,FUNC=colSums)
   }
 
   #Figure out the 'to' dates to input into timeSequence():
-  charvecStartDate <- timeseries@positions[1]; #the first date in the daily timeSeries
+  charvecStartDate <- time(timeseries)[1] #timeseries@positions[1]; #the first date in the daily timeSeries
 
-  charvecLastDate <- timeseries@positions[length(timeseries@positions)];  #last date in timeSeries
+  charvecLastDate <- time(timeseries)[length(time(timeseries))] #timeseries@positions[length(timeseries@positions)];  #last date in timeSeries
   #print(paste("Start date = ", charvecStartDate));
   #print(paste("End date = ", charvecLastDate));
 
@@ -516,6 +555,9 @@ aggregateQuarterlySeries <- function(timeseries,FUNC=colSums)
   from <- timeSequence(from=fromForFrom, to=toForFrom, by="quarter", format="%Y-%m-%d", FinCenter = "GMT");
   #Use the new version of applySeries() from fCalendar 240.10068 and pass by="quarterly":
   applySeries(timeseries,from, to, by="quarterly", FUN=FUNC);
+  #applySeries(as.timeSeries(
+  #  zoo::as.zoo(timeseries, order.by = attr(timeseries, "positions"))
+  #),from, to, by="quarterly", FUN=FUNC);
 
 }
 
@@ -538,16 +580,23 @@ aggregateQuarterlySeries <- function(timeseries,FUNC=colSums)
 #         Default here is 'colSums' rather than the 'colAvg' from the applySeries() method. May also use 'max'.
 aggregateMonthlySeries <- function(timeseries,FUNC=colSums)
 {
+  #if(!is.ts(timeseries)) #if(!is.timeSeries(timeseries))
+  #     stop("timeseries must be of the ts class");
   if(!is.timeSeries(timeseries))
-       stop("timeseries must be of the timeSeries class from fCalendar package");
+    if (is.ts(timeseries))
+      timeseries <- as.timeSeries(
+        zoo::as.zoo(timeseries, order.by = attr(timeseries, "positions")))
+  else
+    stop("timeseries must be of the classts or timeSeries");#stop("timeseries must be of the timeSeries class from fCalendar package");
+
 
   #The new version of timeSequence() in fCalendar 240.10068 now allows us to make series which are on
   #the first day of successive months without all the intervention required in earlier versions. However
   #to make consecutive series on the last days of successive months still takes mighty intervention.
   #We no longer need to correct for the unequal number of days in successive months when using FIRST DAYS.
   #Figure out the 'to' dates to input into timeSequence():
-  charvecStartDate <- timeseries@positions[1]; #the first date in the daily timeSeries in char form
-  charvecLastDate <- timeseries@positions[length(timeseries@positions)];  #last date in timeSeries in char form
+  charvecStartDate <- time(timeseries)[1] #attr(timeseries, "positions")[1] #timeseries@positions[1]; #the first date in the daily timeSeries in char form
+  charvecLastDate <- time(timeseries)[length(time(timeseries))] #attr(timeseries, "positions")[length(attr(timeseries, "positions"))]; #timeseries@positions[length(timeseries@positions)];  #last date in timeSeries in char form
   dateFormat="%Y-%m-%d";
 
   #print(paste("Start date = ", charvecStartDate));
@@ -663,7 +712,12 @@ aggregateMonthlySeries <- function(timeseries,FUNC=colSums)
 aggregateWeeklySeries <- function(timeseries,FUNC=colSums)
 {
   if(!is.timeSeries(timeseries))
-       stop("timeseries must be of the timeSeries class from fCalendar package");
+    if (is.ts(timeseries))
+      timeseries <- as.timeSeries(
+        zoo::as.zoo(timeseries, order.by = attr(timeseries, "positions")))
+  else
+    stop("timeseries must be of the class ts or timeSeries");#stop("timeseries must be of the timeSeries class from fCalendar package");
+
 
   #Internal function to insure the input timeSeries is daily so we can aggregate to weekly
   isDaily <- function(timeseries)
@@ -673,8 +727,10 @@ aggregateWeeklySeries <- function(timeseries,FUNC=colSums)
     for (n in 1:4)
     {
      #Get difference in days between successive observations: added units = "days" in v1.4.4
-     diff <- difftimeDate(timeDate(timeseries@positions[n+1]),
-          timeDate(timeseries@positions[n]), units = "days");
+     # diff <- difftimeDate(timeDate(timeseries@positions[n+1]),
+     #                      timeDate(timeseries@positions[n]), units = "days");
+      diff <- difftimeDate(timeDate(time(timeseries)[n+1]),
+                           timeDate(time(timeseries)[n]), units = "days");
      if(diff == 1) return(TRUE)
      #else next
     }
@@ -690,7 +746,7 @@ aggregateWeeklySeries <- function(timeseries,FUNC=colSums)
     {
       #wday is 0=Sun,1=Mon,...6=Sat
       #if wday is FRIDAY, return the corresponding position
-      ltest <- strptime(timeseries@positions[name],"%Y-%m-%d");
+      ltest <- strptime(time(timeseries)[name],"%Y-%m-%d") #strptime(timeseries@positions[name],"%Y-%m-%d");
       if(ltest$wday == 5)
       {
         pos = name;
@@ -724,11 +780,11 @@ aggregateWeeklySeries <- function(timeseries,FUNC=colSums)
   nFirstFri <- pos1stFri(timeseries);
   if(nFirstFri == -1)
      stop("timeseries has no Friday in 1st five days of timeSeries");
-  charvecStart <- timeseries@positions[nFirstFri];
+  charvecStart <- time(timeseries)[nFirstFri] #timeseries@positions[nFirstFri];
   #Get date format in character form for entire time series:
   charvecFormat <- timeseries@format;
 
-  tsLength <- length(timeseries@positions);#Length of daily time series
+  tsLength <- length(time(timeseries)) #length(timeseries@positions);#Length of daily time series
 
   #Determine how many weeks to use for length.out parameter in timeSequence()
   nweeks <- nGetInitialWeekCount(timeseries);
@@ -746,7 +802,8 @@ aggregateWeeklySeries <- function(timeseries,FUNC=colSums)
   #diff <- difftimeDate(timeDate(timeseries@positions[tsLength]),to[to@Dim]);
   #With release of fCalendar 270.75 in June 2008, RMetrics changed the definition of timeDate object,
   #dropping "Dim" slot. Hence we need to substitute the length() fn. Also added added units = "days" in v1.4.3.
-  diff <- difftimeDate(timeDate(timeseries@positions[tsLength]),to[length(to)], units = "days");
+  #diff <- difftimeDate(timeDate(timeseries@positions[tsLength]),to[length(to)], units = "days");
+  diff <- difftimeDate(timeDate(time(timeseries)[tsLength]),to[length(to)], units = "days");
   if(diff >= 7)
   {
     nweeks <- nweeks + 1;

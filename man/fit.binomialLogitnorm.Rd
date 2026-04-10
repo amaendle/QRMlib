@@ -54,7 +54,7 @@ list containing parameter estimates and details of fit:
 }
 \examples{
 data(spdata.raw); 
-attach(spdata.raw); 
+attach(as.data.frame(spdata.raw)); #attach(spdata.raw); 
 BdefaultRate <- Bdefaults/Bobligors; 
 # A little patience is required for the next model ... 
 mod3 <- fit.binomialLogitnorm(Bdefaults, Bobligors); 

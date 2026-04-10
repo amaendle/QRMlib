@@ -2,10 +2,10 @@
 \alias{fit.seMPP}
 \title{Fit Marked Self-Exciting Point Process}
 \description{
-  fits marked self-exciting process to a point process object of class MPP  
+  fits marked self-exciting process to a point process object of class MPP
 }
 \usage{
-fit.seMPP(PP, markdens = "GPD", model = "Hawkes", mark.influence = TRUE, 
+fit.seMPP(PP, markdens = "GPD", model = "Hawkes", mark.influence = TRUE,
 predictable = FALSE, std.errs = FALSE)
 }
 \arguments{
@@ -17,10 +17,10 @@ predictable = FALSE, std.errs = FALSE)
   \item{std.errs}{whether standard errors should be computed VALUE}
 }
 \details{
-  see pages 307-309 of QRM 
+  see pages 307-309 of QRM
 }
 \value{
-  a fitted self-exciting process object of class sePP 
+  a fitted self-exciting process object of class sePP
 }
 
 \seealso{
@@ -30,11 +30,17 @@ predictable = FALSE, std.errs = FALSE)
 }
 \examples{
 data(sp500);
-sp500.nreturns <- -mk.returns(sp500); 
-window <- (seriesPositions(sp500.nreturns) > 
-            timeDate("12/31/1995",format = "\%m/\%d/\%Y")); 
-sp500.nreturns <- sp500.nreturns[window]; 
-tmp <- extremalPP(sp500.nreturns,ne=100); 
+sp500 <- timeSeries::as.timeSeries(
+        zoo::as.zoo(sp500, order.by = attr(sp500, "positions")))
+sp500.nreturns <- -mk.returns(sp500);
+window <- (timeSeries::getTime(sp500.nreturns) >
+            timeDate::timeDate("12/31/1995",format = "\%m/\%d/\%Y"));
+#window <- (seriesPositions(sp500.nreturns) >
+#            timeDate("12/31/1995",format = "\%m/\%d/\%Y"));
+sp500.nreturns <- sp500.nreturns[window];
+tmp <- extremalPP(sp500.nreturns,ne=100);
+\dontrun{
 mod3a <- fit.seMPP(tmp,mark.influence=FALSE,std.errs=TRUE);
+}
 }
 \keyword{methods }

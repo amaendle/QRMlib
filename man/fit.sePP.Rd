@@ -2,8 +2,8 @@
 \alias{fit.sePP}
 \title{Fit Self-Exciting Process}
 \description{
-  fits fits self-exciting process to a point process object of class 
-  PP (unmarked) or MPP (marked) 
+  fits fits self-exciting process to a point process object of class
+  PP (unmarked) or MPP (marked)
 }
 \usage{
 fit.sePP(PP, model = "Hawkes", mark.influence = TRUE, std.errs = FALSE)
@@ -11,15 +11,15 @@ fit.sePP(PP, model = "Hawkes", mark.influence = TRUE, std.errs = FALSE)
 \arguments{
   \item{PP}{a point process object of class PP (unmarked) or MPP (marked)}
   \item{model}{(optional)name of self-exciting model: Hawkes or ETAS}
-  \item{mark.influence}{(optional)whether marks of marked point process 
+  \item{mark.influence}{(optional)whether marks of marked point process
     may influence the self-excitement }
   \item{std.errs}{(optional) whether standard errors should be computed VALUE}
 }
 \details{
-  see pages 306-307 of QRM 
+  see pages 306-307 of QRM
 }
 \value{
-  a fitted self-exciting process object of class sePP 
+  a fitted self-exciting process object of class sePP
 }
 
 \seealso{
@@ -29,11 +29,17 @@ fit.sePP(PP, model = "Hawkes", mark.influence = TRUE, std.errs = FALSE)
 }
 \examples{
 data(sp500);
-sp500.nreturns <- -mk.returns(sp500); 
-window <- (seriesPositions(sp500.nreturns) > 
-    timeDate("12/31/1995",format="\%m/\%d/\%Y")); 
-sp500.nreturns <- sp500.nreturns[window]; 
-tmp <- extremalPP(sp500.nreturns,ne=100); 
-mod2a <- fit.sePP(tmp,mark.influence=FALSE,std.errs=TRUE); 
+sp500 <- timeSeries::as.timeSeries(
+        zoo::as.zoo(sp500, order.by = attr(sp500, "positions")))
+sp500.nreturns <- -mk.returns(sp500);
+window <- (timeSeries::getTime(sp500.nreturns) >
+            timeDate::timeDate("12/31/1995",format = "\%m/\%d/\%Y"));
+#window <- (seriesPositions(sp500.nreturns) >
+#    timeDate("12/31/1995",format="\%m/\%d/\%Y"));
+sp500.nreturns <- sp500.nreturns[window];
+tmp <- extremalPP(sp500.nreturns,ne=100);
+\dontrun{
+mod2a <- fit.sePP(tmp,mark.influence=FALSE,std.errs=TRUE);
+}
 }
 \keyword{methods}

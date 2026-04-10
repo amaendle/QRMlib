@@ -2,24 +2,24 @@
 \alias{fit.POT}
 \title{ Peaks-over-Threshold Model}
 \description{
-fits the POT (peaks-over-threshold) model to a point process 
-of class PP or MPP 
+fits the POT (peaks-over-threshold) model to a point process
+of class PP or MPP
 }
 \usage{
 fit.POT(PP, markdens = "GPD")
 }
 \arguments{
   \item{PP}{a point process object of class PP or MPP}
-  \item{markdens}{(optional) 
+  \item{markdens}{(optional)
    name of density of mark distribution, currently must be "GPD"}
 }
 \details{
-  see pages 301-305 of QRM.  Note that if point process is of 
-  class PP then function simply esitmates the rate of a homogeneous 
-  Poisson process.  
+  see pages 301-305 of QRM.  Note that if point process is of
+  class PP then function simply esitmates the rate of a homogeneous
+  Poisson process.
 }
 \value{
-  a list containing parameters of fitted POT model  
+  a list containing parameters of fitted POT model
   \item{par.ests}{vector of parameter estimates}
   \item{par.ses}{vector of parameter std deviations}
   \item{ll.max}{logliklihood maximum}
@@ -31,12 +31,16 @@ fit.POT(PP, markdens = "GPD")
 }
 \examples{
 data(sp500);
-sp500.nreturns <- -mk.returns(sp500); 
-window <- (seriesPositions(sp500.nreturns) > 
-         timeDate("12/31/1995",format="\%m/\%d/\%Y")); 
+sp500 <- timeSeries::as.timeSeries(
+        zoo::as.zoo(sp500, order.by = attr(sp500, "positions")))
+sp500.nreturns <- -mk.returns(sp500);
+#window <- (seriesPositions(sp500.nreturns) >
+#         timeDate("12/31/1995",format="\%m/\%d/\%Y"));
+window <- (timeSeries::getTime(sp500.nreturns) >
+         timeDate::timeDate("12/31/1995",format="\%m/\%d/\%Y"));
 sp500.nreturns <- sp500.nreturns[window];
-tmp <- extremalPP(sp500.nreturns,ne=100); 
-mod1 <- fit.POT(tmp); 
+tmp <- extremalPP(sp500.nreturns,ne=100);
+mod1 <- fit.POT(tmp);
 }
 \keyword{methods}
 

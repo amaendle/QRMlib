@@ -14,7 +14,7 @@ plotFittedGPDvsEmpiricalExcesses(data, threshold = NA, nextremes = NA)
   \item{nextremes}{the number of upper extremes to be used (either this or "threshold" must be given but not both)}
 }
 \details{
-  See graphs 7.4(c) and 7.5(c) in QRM, pp. 281-2. 
+  See graphs 7.4(c) and 7.5(c) in QRM, pp. 281-2.
 }
 \value{
   a plot showing empirical cdf of excesses vs points fitted to the estimated GPD for excesses
@@ -29,8 +29,10 @@ plotFittedGPDvsEmpiricalExcesses(data, threshold = NA, nextremes = NA)
 
 \examples{
 data(danish);
-plotFittedGPDvsEmpiricalExcesses(danish@Data, nextremes=109);
-plotFittedGPDvsEmpiricalExcesses(danish@Data,threshold=10);
+danish <- timeSeries::as.timeSeries(
+        zoo::as.zoo(danish, order.by = attr(danish, "positions")))
+plotFittedGPDvsEmpiricalExcesses(danish@.Data, nextremes=109);
+plotFittedGPDvsEmpiricalExcesses(danish@.Data,threshold=10);
 }
 \keyword{hplot}
 

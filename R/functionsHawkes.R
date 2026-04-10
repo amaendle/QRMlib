@@ -45,7 +45,7 @@ extremalPP <- function(data,threshold=NA, nextremes=NA)
     if(is.timeSeries(data))
     {
       isTS <- TRUE;
-      pos <- seriesPositions(data);
+      pos <- timeSeries::getTime(data); #seriesPositions(data);
       #SU: In the S-Plus code, 'alltimes' represents the julian day count
       #between the date in the vector and the origin = '1/1/1960'.  R-language julian
       #day counts are relative to origin='1/1/1970'. Hence we must ADD 3653 days to the

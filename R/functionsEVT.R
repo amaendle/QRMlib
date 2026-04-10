@@ -255,9 +255,9 @@ findthreshold <- function(data, ne)
   #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
   if (exists("is.R") && is.function(is.R) && is.R())
   {
-     #if(is.timeSeries(data)) data <- as.vector(data@Data);
+     if(is.timeSeries(data)) data <- as.vector(data@Data);
      #if (inherits(data, "timeSeries"))
-       data <- as.matrix(data)
+  ##############   if (is.ts(data))  data <- as.vector(as.matrix(data))
      if(!is.vector(data)) stop("data input to findthreshold() must be a vector or timeSeries with only one data column");
      if(length(data) < ne) stop("data length less than ne (number of exceedances");
   }
@@ -826,8 +826,9 @@ hillPlot <- function (data, option = c("alpha", "xi", "quantile"), start = 15,
     #Beginning with R-2.6.0 you must test for timeSeries and pass only the @Data slot to as.numeric():
     if (exists("is.R") && is.function(is.R) && is.R())
     {
-      #if(is.timeSeries(data)) data <- data@Data;
+      if(is.timeSeries(data)) data <- data@.Data #data@Data;
       #if (inherits(data, "timeSeries"))
+      else #if (is.ts(data))
         data <- as.matrix(data)
     }
 
@@ -885,11 +886,13 @@ hillPlot <- function (data, option = c("alpha", "xi", "quantile"), start = 15,
     #and S-plus will execute the else statement
     #if (exists("is.R") && is.function(is.R) && is.R()){threshold <- findthreshold(data, x);}
     #else {threshold <- findthresh(data, x);} #Splus
-    threshold <- findthreshold(data, x);
+    threshold <- findthreshold(data, length(x)); #threshold <- findthreshold(data, x); ?????
 
 
-    axis(3, at = index, lab = paste(format(signif(threshold,
-        3))), tick = FALSE);
+    axis(3, at = threshold, lab = paste(format(signif(threshold, #????????????????????????
+                                                  3))), tick = FALSE);
+    #axis(3, at = index, lab = paste(format(signif(threshold,
+    #    3))), tick = FALSE);
     box();
     if (ci && (option != "quantile")) {
         lines(index, u, lty = 2, col = 2)

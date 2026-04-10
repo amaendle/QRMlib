@@ -36,7 +36,7 @@ list containing parameter estimates and details of fit
 data(spdata.raw);
 spdata.raw; 
 #attach data so we don't have to qualify the data column names:
-attach(spdata.raw); 
+attach(as.data.frame(spdata.raw));  #attach(spdata.raw); 
 BdefaultRate <- Bdefaults/Bobligors; 
 mod1 <- fit.binomialBeta(Bdefaults, Bobligors); 
 }

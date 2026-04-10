@@ -37,7 +37,7 @@ Standard & Poors Credit Monitor
 }
 \examples{
 data(spdata.raw);
-attach(spdata.raw); 
+attach(as.data.frame(spdata.raw)); 
 BdefaultRate <- Bdefaults/Bobligors;
 #Get an array of BB default rates for the 20 years 1981-2000:
 BBdefaultRate <- BBdefaults/BBobligors;

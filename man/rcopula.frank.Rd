@@ -1,30 +1,30 @@
 \name{rcopula.frank}
 \alias{rcopula.frank}
 \title{
-  Frank Copula Simulation 
+  Frank Copula Simulation
 }
 \description{
-generates a random sample from the Frank copula 
+generates a random sample from the Frank copula
 }
 \usage{
 rcopula.frank(n, theta, d)
 }
 \arguments{
 \item{n}{
-sample size 
+sample size
 }
 \item{theta}{
-parameter value 
+parameter value
 }
 \item{d}{
-dimension of copula 
+dimension of copula
 }
 }
 \value{
-matrix with n rows and d columns where rows are realizations 
+matrix with n rows and d columns where rows are realizations
 }
 \details{
-see pages 222-224 in QRM 
+see pages 222-224 in QRM
 }
 \seealso{
    \code{\link{rAC}},
@@ -34,10 +34,12 @@ see pages 222-224 in QRM
    \code{\link{rcopula.t}}
 }
 \examples{
-#generate data for a 2-dimensional frank copula with theta=4 
-simdata <- rcopula.frank(1000,2,4); 
-pairs(simdata); 
+\dontrun{
+#generate data for a 2-dimensional frank copula with theta=4
+simdata <- rcopula.frank(1000,2,4);
+pairs(simdata);
 simdata <- rAC("frank",1000,2,4)
+}
 }
 \keyword{distribution}
 

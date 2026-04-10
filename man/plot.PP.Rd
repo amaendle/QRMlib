@@ -15,7 +15,7 @@ about the plot function for further information)
 }
 \details{
 Creates an appropriate plot on graphical device. The input variable x will be
-internally separated into starttime and endtime values to pass to plot.stepfun()    
+internally separated into starttime and endtime values to pass to plot.stepfun()
 }
 \seealso{
    \code{\link{extremalPP}},
@@ -24,14 +24,20 @@ internally separated into starttime and endtime values to pass to plot.stepfun()
 
 \examples{
 data(sp500);
+sp500 <- timeSeries::as.timeSeries(
+        zoo::as.zoo(sp500, order.by = attr(sp500, "positions")))
 sp500.nreturns <- -mk.returns(sp500);
-window <- (seriesPositions(sp500.nreturns) > 
-      timeDate("1995-12-31",format = "\%Y-\%m-\%d")) &
-        (seriesPositions(sp500.nreturns) < 
-            timeDate("2004-01-01",format = "\%Y-\%m-\%d"));
+window <- (timeSeries::time(sp500.nreturns) >
+      timeDate::timeDate("1995-12-31",format = "\%Y-\%m-\%d")) &
+        (timeSeries::time(sp500.nreturns) <
+            timeDate::timeDate("2004-01-01",format = "\%Y-\%m-\%d"));
+#window <- (seriesPositions(sp500.nreturns) >
+#      timeDate("1995-12-31",format = "\%Y-\%m-\%d")) &
+#        (seriesPositions(sp500.nreturns) <
+#            timeDate("2004-01-01",format = "\%Y-\%m-\%d"));
 sp500.nreturns <- sp500.nreturns[window];
-#The following functions are contained in functionsHawkes.R. 
-#Plot the 100 largest exceedances. Create an MPP (marked point process) class 
+#The following functions are contained in functionsHawkes.R.
+#Plot the 100 largest exceedances. Create an MPP (marked point process) class
 tmp <- extremalPP(sp500.nreturns,ne=100);
 #Be sure to graph with plot.PP instead of plot.MPP:
 tmp2 <- unmark(tmp);

@@ -1,30 +1,30 @@
 \name{fit.NH}
 \alias{fit.NH}
 \title{
-  Fit NIG or Hyperbolic Distribution 
+  Fit NIG or Hyperbolic Distribution
 }
 \description{
-fits univariate NIG or hyperbolic distribution 
+fits univariate NIG or hyperbolic distribution
 }
 \usage{
 fit.NH(data, case="NIG", symmetric=FALSE, se=FALSE)
 }
 \arguments{
 \item{data}{
-vector of data 
+vector of data
 }
 \item{case}{
-whether NIG  ("NIG") or hyperbolic ("hyp"); default is NIG 
+whether NIG  ("NIG") or hyperbolic ("hyp"); default is NIG
 }
 \item{symmetric}{
-whether symmetric or asymmetric; default is FALSE 
+whether symmetric or asymmetric; default is FALSE
 }
 \item{se}{
-whether standard errors should be calculated 
+whether standard errors should be calculated
 }
 }
 \value{
-list containing parameter estimates, standard errors and details of fit 
+list containing parameter estimates, standard errors and details of fit
 }
 \details{
 See pages 78-80 of QRM. Case \sQuote{NIG} sets lambda to -1/2; case \sQuote{hyp}
@@ -37,15 +37,21 @@ sets lambda to 1; no other cases are allowed.
 }
 \examples{
 data(DJ);
-Ret.DJ <- mk.returns(DJ); 
-window1.start <- timeDate("01/01/1993", format="\%m/\%d/\%Y"); 
-window1.end <-  timeDate("12/31/2000",format="\%m/\%d/\%Y"); 
-sample1 <- (seriesPositions(Ret.DJ) > window1.start 
-      & seriesPositions(Ret.DJ) < window1.end); 
-DJ30daily <- Ret.DJ[sample1,]; 
-DJ30daily <- 100*seriesData(DJ30daily); 
-rseries <- DJ30daily[,"MSFT"]; 
+DJ <- timeSeries::as.timeSeries(
+        zoo::as.zoo(DJ, order.by = attr(DJ, "positions")))
+Ret.DJ <- mk.returns(DJ);
+window1.start <- timeDate::timeDate("01/01/1993", format="\%m/\%d/\%Y");
+window1.end <-  timeDate::timeDate("12/31/2000",format="\%m/\%d/\%Y");
+sample1 <- (timeSeries::getTime(Ret.DJ) > window1.start
+      & timeSeries::getTime(Ret.DJ) < window1.end);
+#sample1 <- (seriesPositions(Ret.DJ) > window1.start
+#      & seriesPositions(Ret.DJ) < window1.end);
+DJ30daily <- Ret.DJ[sample1,];
+DJ30daily <- 100*timeSeries::series(DJ30daily);  #100*seriesData(DJ30daily);
+rseries <- DJ30daily[,"MSFT"];
+\dontrun{
 mod.NIG <- fit.NH(rseries);
+}
 }
 \author{documentation by Scott Ulman for R-language distribution}
 \keyword{methods}

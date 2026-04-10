@@ -10,7 +10,7 @@ closing values of the NASDAQ index from January 1994 to March 2004 in its nasdaq
 QRMlib's R-version 1.4.2 and above  supplies data in both timeSeries and data.frame versions.
 }
 \usage{
-data(nasdaq)
+data(nasdaq.df)
 }
 \format{
 This dataframe object contains the prices for the index at nasdaq.df[,2] and the corresponding dates 

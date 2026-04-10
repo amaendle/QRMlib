@@ -4,7 +4,7 @@
 \description{
 Plots multiple timeSeries objects on the same graph.
 Use this function if the plot.timeSeries() method from fCalendar returns the error
- \dQuote{Error in xy.coords(x, y, xlabel, ylabel, log) :} \cr 
+ \dQuote{Error in xy.coords(x, y, xlabel, ylabel, log) :} \cr
    \dQuote{\sQuote{x} and \sQuote{y} lengths differ}
 }
 \usage{
@@ -18,7 +18,7 @@ plotMultiTS(tS, colvec = 1:ncol(tS), type = "l", ltypvec = 1, lwdvec = 1, yrange
   \item{lwdvec}{ the typical line-width for lines in plots.}
   \item{yrange}{ the maximum and minimum values to appear on the y-axis of the plot }
   \item{format}{desired format for the date labels on x axis (defaults to year only) }
-  \item{at}{the parameter for an \emph{axis.POSIXct} call.  Use only if you know the start and end dates 
+  \item{at}{the parameter for an \emph{axis.POSIXct} call.  Use only if you know the start and end dates
 and want a more granular set of labels on the x-axis than the default will provide. }
   \item{reference.grid}{ set to TRUE if you want vertical and horizontal grid lines added to plot }
   \item{\dots}{ Any additional parameters to pass to plot (such as \emph{par} parameters) }
@@ -29,6 +29,8 @@ and want a more granular set of labels on the x-axis than the default will provi
 }
 \examples{
 data(DJ);
+DJ <- timeSeries::as.timeSeries(
+        zoo::as.zoo(DJ, order.by = attr(DJ, "positions")))
 Sdata <- window(DJ, from="1993-01-01", to="2000-12-31");
 #select only 4 stocks from 30-stock index:
 tsSelections <- c("GE","INTC","KO","JNJ");
